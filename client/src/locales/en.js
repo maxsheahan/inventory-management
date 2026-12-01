@@ -22,6 +22,58 @@ export default {
     mainNav: 'Main navigation'
   },
 
+  // "Ask the floor" copilot panel
+  copilot: {
+    trigger: 'Ask the floor',
+    title: 'Ask the floor',
+    close: 'Close assistant',
+    intro: 'Ask about stock, orders, backlog, and spending in plain language. Answers come from the live data in this app.',
+    suggestionsLabel: 'Try asking',
+    suggestions: {
+      belowReorder: 'Which items are below their reorder point?',
+      backorders: 'Which backordered orders could another warehouse cover?',
+      q3Spend: 'What did we spend on procurement in Q3?',
+      restockDraft: 'Draft a restock order for items with rising demand under $10,000'
+    },
+    you: 'You',
+    assistant: 'Assistant',
+    thinking: 'Checking inventory and orders...',
+    lookedAt: 'Looked at: {sources}',
+    tools: {
+      search_inventory: 'inventory',
+      search_orders: 'orders',
+      get_backlog: 'backlog',
+      get_demand_forecasts: 'demand forecasts',
+      get_spending_overview: 'spending',
+      find_transfer_options: 'stock at other warehouses',
+      recommend_restock: 'restock plan',
+      propose_restock_order: 'restock draft'
+    },
+    inputLabel: 'Your question',
+    placeholder: 'Ask a question about the floor...',
+    inputHint: 'Enter to send, Shift+Enter for a new line',
+    send: 'Send',
+    charCount: '{count} / {max}',
+    retry: 'Try again',
+    errorNetwork: 'Could not reach the server. Check that the backend is running.',
+    errorGeneric: 'Something went wrong answering that question.',
+    order: {
+      badge: 'Review before creating',
+      note: 'The assistant drafted this order. Nothing is placed until you click Create order.',
+      sku: 'SKU',
+      item: 'Item',
+      qty: 'Qty',
+      lineTotal: 'Line total',
+      total: 'Total',
+      reason: 'Why',
+      create: 'Create order',
+      creating: 'Creating...',
+      created: 'Order {number} created',
+      viewOrders: 'View in Orders',
+      error: 'Could not create the order.'
+    }
+  },
+
   // Dashboard
   dashboard: {
     title: 'Overview',

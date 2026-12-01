@@ -117,5 +117,12 @@ export const api = {
   async getRestockOrders() {
     const response = await axios.get(`${API_BASE_URL}/restock-orders`)
     return response.data
+  },
+
+  // "Ask the floor" copilot. history is [{ role: 'user' | 'assistant', content }].
+  // The server never places orders; a proposed_order in the reply is only a draft.
+  async askCopilot(question, history = []) {
+    const response = await axios.post(`${API_BASE_URL}/copilot`, { question, history })
+    return response.data
   }
 }
