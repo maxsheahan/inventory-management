@@ -5,8 +5,8 @@
         <div class="modal-container tasks-modal-container" @click.stop>
           <div class="modal-header">
             <h3 class="modal-title">{{ t('tasks.title') }}</h3>
-            <button class="close-button" @click="close">
-              <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+            <button class="close-button" :aria-label="t('profileDetails.close')" @click="close">
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
                 <path d="M15 5L5 15M5 5L15 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
               </svg>
             </button>
@@ -85,7 +85,7 @@
                     />
                     <span class="task-title" @click="$emit('toggle-task', task.id)">{{ task.title }}</span>
                   </div>
-                  <button @click="$emit('delete-task', task.id)" class="task-delete-btn" title="Delete task">
+                  <button @click="$emit('delete-task', task.id)" class="task-delete-btn" title="Delete task" aria-label="Delete task">
                     ×
                   </button>
                 </div>
@@ -245,108 +245,148 @@ export default {
 </script>
 
 <style scoped>
+/*
+ * Presentation only: every value comes from src/styles/tokens.css, except the
+ * overlay scrim (slate-900 at 45%, specified by the spacing checklist) and
+ * fixed component dimensions noted inline.
+ */
 .modal-overlay {
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: rgba(0, 0, 0, 0.5);
+  inset: 0;
+  background: var(--color-backdrop);
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 1000;
+  z-index: var(--z-modal);
+  padding: var(--space-4);
 }
 
+/* Flex column: header and footer stay put, only .modal-body scrolls */
 .modal-container {
-  background: white;
-  border-radius: 12px;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-  width: 90%;
-  max-width: 700px;
-  max-height: 85vh;
+  background: var(--color-surface);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-overlay);
+  max-width: 700px; /* existing per-modal width, kept */
+  width: 100%;
+  max-height: 90vh;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
-}
-
-.tasks-modal-container {
-  max-width: 900px;
+  font-family: var(--font-sans);
+  color: var(--color-text);
 }
 
 .modal-header {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  padding: 1.5rem 2rem;
-  border-bottom: 2px solid #e2e8f0;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-6);
+  border-bottom: var(--border);
+  background: var(--color-surface);
+  flex-shrink: 0;
 }
 
 .modal-title {
-  font-size: 1.5rem;
-  font-weight: 600;
-  color: #0f172a;
   margin: 0;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-tight);
+  letter-spacing: var(--letter-spacing-tight);
+  color: var(--color-text);
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .close-button {
-  background: none;
+  width: var(--control-height);
+  height: var(--control-height);
+  padding: 0;
+  margin-right: calc(var(--space-2) * -1); /* optically align the icon with the body edge */
+  background: transparent;
   border: none;
-  color: #64748b;
+  border-radius: var(--radius-md);
+  color: var(--color-text-secondary);
   cursor: pointer;
-  padding: 0.5rem;
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 6px;
-  transition: all 0.2s ease;
+  flex-shrink: 0;
+  transition: background-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
 }
 
 .close-button:hover {
-  background: #f1f5f9;
-  color: #0f172a;
+  background: var(--color-surface-hover);
+  color: var(--color-text);
 }
 
+.close-button:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+/* min-height: 0 lets the flex child shrink so overflow-y actually scrolls */
 .modal-body {
-  padding: 2rem;
-  overflow-y: auto;
   flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-6);
 }
 
 .modal-footer {
-  padding: 1.5rem 2rem;
-  border-top: 2px solid #e2e8f0;
   display: flex;
   justify-content: flex-end;
-  gap: 1rem;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-6);
+  border-top: var(--border);
+  flex-shrink: 0;
 }
 
 .btn-secondary {
-  padding: 0.75rem 1.5rem;
-  background: #f1f5f9;
-  color: #475569;
-  border: none;
-  border-radius: 8px;
-  font-weight: 600;
+  height: var(--control-height);
+  padding: 0 var(--space-4);
+  background: var(--color-surface);
+  border: var(--border);
+  border-radius: var(--radius-md);
+  font-family: inherit;
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text);
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: background-color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard);
 }
 
 .btn-secondary:hover {
-  background: #e2e8f0;
+  background: var(--color-surface-hover);
+  border-color: var(--color-border-strong);
+}
+
+.btn-secondary:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+/* Tasks modal is wider than the 700px base */
+.tasks-modal-container {
+  max-width: 900px;
 }
 
 /* Task Form */
 .task-form {
-  background: #f8fafc;
-  border-radius: 12px;
-  padding: 1.5rem;
-  margin-bottom: 1.5rem;
+  padding: var(--space-5);
+  margin-bottom: var(--space-6);
+  background: var(--color-surface-muted);
+  border: var(--border);
+  border-radius: var(--radius-lg);
 }
 
 .form-row {
   display: flex;
-  gap: 1rem;
-  margin-bottom: 1rem;
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
 }
 
 .form-row:last-child {
@@ -356,8 +396,9 @@ export default {
 .form-group {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: var(--space-1);
   flex: 1;
+  min-width: 0;
 }
 
 .form-group.flex-1 {
@@ -369,48 +410,65 @@ export default {
   align-items: flex-end;
 }
 
-label {
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: #475569;
+.task-form label {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
 }
 
 .task-input,
 .task-select {
-  padding: 0.75rem;
-  border: 2px solid #e2e8f0;
-  border-radius: 8px;
-  font-size: 0.95rem;
-  transition: border-color 0.2s ease;
+  width: 100%;
+  height: var(--control-height);
+  padding: 0 var(--space-3);
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border-control);
+  border-radius: var(--radius-md);
   font-family: inherit;
+  font-size: var(--font-size-base);
+  color: var(--color-text);
+  transition: border-color var(--duration-fast) var(--ease-standard),
+    box-shadow var(--duration-fast) var(--ease-standard);
 }
 
-.task-input:focus,
-.task-select:focus {
+.task-input::placeholder {
+  color: var(--color-text-muted);
+}
+
+.task-input:focus-visible,
+.task-select:focus-visible {
   outline: none;
-  border-color: #667eea;
+  border-color: var(--color-accent);
+  box-shadow: var(--focus-ring);
 }
 
 .task-select {
   cursor: pointer;
-  background: white;
 }
 
+/* Primary action: solid accent replaces the old purple gradient and hover lift */
 .task-add-btn {
-  padding: 0.75rem 1.75rem;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  color: white;
+  height: var(--control-height);
+  padding: 0 var(--space-4);
+  background: var(--color-accent);
+  color: var(--color-text-inverse);
   border: none;
-  border-radius: 8px;
-  font-weight: 600;
+  border-radius: var(--radius-md);
+  font-family: inherit;
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-medium);
   cursor: pointer;
-  transition: transform 0.2s ease, opacity 0.2s ease;
   white-space: nowrap;
-  height: fit-content;
+  transition: background-color var(--duration-fast) var(--ease-standard);
 }
 
 .task-add-btn:hover:not(:disabled) {
-  transform: translateY(-2px);
+  background: var(--color-accent-hover);
+}
+
+.task-add-btn:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
 }
 
 .task-add-btn:disabled {
@@ -419,48 +477,47 @@ label {
 }
 
 .tasks-divider {
-  height: 1px;
-  background: #e2e8f0;
-  margin: 2rem 0;
+  height: var(--border-width);
+  margin: var(--space-6) 0;
+  background: var(--color-border);
 }
 
 .no-tasks {
+  padding: var(--space-10) var(--space-4);
   text-align: center;
-  padding: 3rem;
-  color: #64748b;
-  font-size: 1.1rem;
-  font-style: italic;
+  font-size: var(--font-size-base);
+  color: var(--color-text-secondary);
 }
 
 .tasks-list {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: var(--space-2);
 }
 
 .task-item {
-  background: white;
-  border: 2px solid #e2e8f0;
-  border-radius: 10px;
-  padding: 1rem 1.25rem;
-  transition: all 0.2s ease;
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface);
+  border: var(--border);
+  border-radius: var(--radius-lg);
+  transition: border-color var(--duration-fast) var(--ease-standard);
 }
 
 .task-item:hover {
-  border-color: #cbd5e1;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  border-color: var(--color-border-strong);
 }
 
+/* Left edge carries priority (status meaning), so it stays colored; 3px is a fixed rule width */
 .task-item.priority-high {
-  border-left: 4px solid #dc2626;
+  border-left: 3px solid var(--color-danger);
 }
 
 .task-item.priority-medium {
-  border-left: 4px solid #f59e0b;
+  border-left: 3px solid var(--color-warning);
 }
 
 .task-item.priority-low {
-  border-left: 4px solid #2563eb;
+  border-left: 3px solid var(--color-info);
 }
 
 .task-item.completed {
@@ -470,143 +527,177 @@ label {
 .task-header {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
-  margin-bottom: 0.75rem;
-  gap: 1rem;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-2);
 }
 
 .task-check-title {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: var(--space-3);
   flex: 1;
+  min-width: 0;
 }
 
+/* 18px native checkbox: fixed control size */
 .task-checkbox {
-  width: 20px;
-  height: 20px;
+  width: 18px;
+  height: 18px;
+  margin: 0;
   cursor: pointer;
-  accent-color: #667eea;
+  accent-color: var(--color-accent);
   flex-shrink: 0;
+}
+
+.task-checkbox:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+  border-radius: var(--radius-sm);
 }
 
 .task-title {
   flex: 1;
+  min-width: 0;
   cursor: pointer;
   user-select: none;
-  color: #0f172a;
-  font-size: 1rem;
-  font-weight: 600;
-  line-height: 1.4;
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-base);
+  color: var(--color-text);
+  overflow-wrap: anywhere;
 }
 
 .task-item.completed .task-title {
   text-decoration: line-through;
-  color: #94a3b8;
+  color: var(--color-text-muted);
 }
 
+/* Ghost button: the red fill read as an alarm on every row; danger shows on hover only */
 .task-delete-btn {
-  width: 28px;
-  height: 28px;
-  background: #ef4444;
-  color: white;
+  width: var(--control-height-sm);
+  height: var(--control-height-sm);
+  padding: 0;
+  background: transparent;
   border: none;
-  border-radius: 6px;
-  font-size: 1.25rem;
+  border-radius: var(--radius-md);
+  color: var(--color-text-muted);
+  font-family: inherit;
+  font-size: var(--font-size-lg);
   line-height: 1;
   cursor: pointer;
-  transition: all 0.2s ease;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 0;
   flex-shrink: 0;
+  transition: background-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
 }
 
 .task-delete-btn:hover {
-  background: #dc2626;
-  transform: scale(1.1);
+  background: var(--color-danger-soft);
+  color: var(--color-danger-strong);
+}
+
+.task-delete-btn:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
 }
 
 .task-footer {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 1rem;
-}
-
-.priority-badge {
-  font-size: 0.688rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  padding: 0.25rem 0.625rem;
-  border-radius: 4px;
-  letter-spacing: 0.025em;
-}
-
-.priority-badge.high {
-  background: #fecaca;
-  color: #991b1b;
-}
-
-.priority-badge.medium {
-  background: #fed7aa;
-  color: #92400e;
-}
-
-.priority-badge.low {
-  background: #dbeafe;
-  color: #1e40af;
+  gap: var(--space-2) var(--space-3);
+  padding-left: calc(18px + var(--space-3)); /* align with the title, past the checkbox */
 }
 
 .task-due-date {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  font-size: 0.813rem;
-  color: #64748b;
+  gap: var(--space-1);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+  font-variant-numeric: tabular-nums;
 }
 
 .task-due-date svg {
-  color: #94a3b8;
+  color: var(--color-text-muted);
 }
 
 .status-badge {
-  font-size: 0.75rem;
-  font-weight: 600;
-  padding: 0.25rem 0.625rem;
-  border-radius: 4px;
   margin-left: auto;
 }
 
+.priority-badge {
+  display: inline-block;
+  padding: 2px var(--space-2); /* 2px vertical per the badge spec */
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-base);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.priority-badge::first-letter {
+  text-transform: uppercase;
+}
+
+.priority-badge.high {
+  background: var(--color-danger-soft);
+  color: var(--color-danger-strong);
+}
+
+.priority-badge.medium {
+  background: var(--color-warning-soft);
+  color: var(--color-warning-strong);
+}
+
+.priority-badge.low {
+  background: var(--color-info-soft);
+  color: var(--color-info-strong);
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 2px var(--space-2); /* 2px vertical per the badge spec */
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-base);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.status-badge::first-letter {
+  text-transform: uppercase;
+}
+
 .status-badge.overdue {
-  background: #fecaca;
-  color: #991b1b;
+  background: var(--color-danger-soft);
+  color: var(--color-danger-strong);
 }
 
 .status-badge.urgent {
-  background: #fed7aa;
-  color: #92400e;
+  background: var(--color-warning-soft);
+  color: var(--color-warning-strong);
 }
 
 .status-badge.upcoming {
-  background: #dbeafe;
-  color: #1e40af;
+  background: var(--color-info-soft);
+  color: var(--color-info-strong);
 }
 
 .status-badge.completed {
-  background: #d1fae5;
-  color: #065f46;
+  background: var(--color-success-soft);
+  color: var(--color-success-strong);
 }
 
-/* Modal transitions */
+/* Modal transition animations (durations drop to 0 under reduced motion via tokens) */
 .modal-enter-active,
 .modal-leave-active {
-  transition: opacity 0.3s ease;
-}
-
-.modal-enter-active .modal-container,
-.modal-leave-active .modal-container {
-  transition: transform 0.3s ease;
+  transition: opacity var(--duration-base) var(--ease-standard);
 }
 
 .modal-enter-from,
@@ -614,8 +705,112 @@ label {
   opacity: 0;
 }
 
+.modal-enter-active .modal-container,
+.modal-leave-active .modal-container {
+  transition: transform var(--duration-base) var(--ease-standard);
+}
+
 .modal-enter-from .modal-container,
 .modal-leave-to .modal-container {
-  transform: scale(0.9);
+  transform: scale(0.97);
+}
+
+/*
+ * Phones: the panel becomes a bottom sheet. Full width, at most the dynamic
+ * viewport height (100vh first as a fallback for browsers without dvh),
+ * rounded top corners only. The header stays reachable because only
+ * .modal-body scrolls inside the flex column.
+ */
+@media (max-width: 767px) {
+  .modal-overlay {
+    padding: 0;
+    align-items: flex-end;
+  }
+
+  .modal-container {
+    max-width: 100%;
+    width: 100%;
+    max-height: 100vh;
+    max-height: 100dvh;
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  }
+
+  .modal-header {
+    padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+  }
+
+  .close-button {
+    width: var(--tap-target);
+    height: var(--tap-target);
+    margin-right: 0;
+  }
+
+  .modal-body {
+    padding: var(--space-4);
+  }
+
+  /* Clear the iPhone home indicator */
+  .modal-footer {
+    padding: var(--space-3) var(--space-4) calc(var(--space-3) + env(safe-area-inset-bottom));
+  }
+
+  .modal-footer .btn-secondary {
+    flex: 1;
+    height: var(--tap-target);
+  }
+
+  /* Sheet slides up instead of scaling */
+  .modal-enter-from .modal-container,
+  .modal-leave-to .modal-container {
+    transform: translateY(var(--space-6));
+  }
+
+  .task-form {
+    padding: var(--space-4);
+  }
+
+  /* Form stacks to one column; Add spans the full width */
+  .form-row {
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .form-group-btn,
+  .task-add-btn {
+    width: 100%;
+  }
+
+  /*
+   * 16px (--font-size-md) inputs stop iOS Safari from zooming the page on
+   * focus; heights grow to the 44px tap target.
+   */
+  .task-input,
+  .task-select {
+    height: var(--tap-target);
+    font-size: var(--font-size-md);
+  }
+
+  .task-add-btn {
+    height: var(--tap-target);
+  }
+
+  .task-item {
+    padding: var(--space-2) var(--space-2) var(--space-3) var(--space-3);
+  }
+
+  /* Bigger checkbox and delete target for thumbs */
+  .task-checkbox {
+    width: 22px;
+    height: 22px;
+  }
+
+  .task-delete-btn {
+    width: var(--tap-target);
+    height: var(--tap-target);
+  }
+
+  .task-footer {
+    padding-left: calc(22px + var(--space-3));
+  }
 }
 </style>

@@ -246,105 +246,156 @@ export default {
 </script>
 
 <style scoped>
+/*
+ * Presentation only. Values come from src/styles/tokens.css. Page header,
+ * stat cards, cards, tables, badges, loading and error styles are global
+ * (App.vue).
+ */
+
 .filters-note {
-  margin-top: 0.25rem;
-  font-size: 0.813rem;
-  color: #64748b;
+  margin-top: var(--space-1);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
 }
 
+/* Budget card */
 .budget-header {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: baseline;
-  margin-bottom: 0.75rem;
+  gap: var(--space-1) var(--space-4);
+  margin-bottom: var(--space-3);
 }
 
 .budget-label {
-  font-size: 0.875rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  color: #64748b;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
 }
 
 .budget-value {
-  font-size: 1.75rem;
-  font-weight: 700;
-  color: #0f172a;
-  letter-spacing: -0.025em;
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-tight);
+  letter-spacing: var(--letter-spacing-tight);
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
 }
 
 .budget-slider {
+  display: block;
   width: 100%;
-  accent-color: #2563eb;
+  height: var(--control-height);
+  margin: 0;
+  accent-color: var(--color-accent);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.budget-slider:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
 }
 
 .budget-scale {
   display: flex;
   justify-content: space-between;
-  font-size: 0.75rem;
-  color: #64748b;
+  gap: var(--space-4);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
 }
 
 .budget-hint {
-  margin-top: 0.5rem;
-  font-size: 0.813rem;
-  color: #64748b;
+  margin-top: var(--space-2);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
 }
 
+/* Four cards fit one row on desktop; values here are short money strings. */
 .stats-grid {
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
 }
 
+.stat-card {
+  min-width: 0;
+}
+
 .stat-value {
-  font-size: 1.75rem;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+/* Header row: title and button wrap instead of overflowing. */
+.card-header {
+  flex-wrap: wrap;
+  gap: var(--space-3);
 }
 
 .place-order-btn {
-  padding: 0.5rem 1.25rem;
-  background: #2563eb;
-  color: white;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--control-height);
+  padding: 0 var(--space-4);
+  background: var(--color-accent);
+  color: var(--color-text-inverse);
   border: none;
-  border-radius: 6px;
-  font-size: 0.875rem;
-  font-weight: 600;
+  border-radius: var(--radius-md);
+  font-family: inherit;
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-medium);
   cursor: pointer;
-  transition: background-color 0.15s ease;
+  white-space: nowrap;
+  transition: background-color var(--duration-fast) var(--ease-standard);
 }
 
 .place-order-btn:hover:not(:disabled) {
-  background: #1d4ed8;
+  background: var(--color-accent-hover);
+}
+
+.place-order-btn:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
 }
 
 .place-order-btn:disabled {
-  background: #cbd5e1;
-  color: #64748b;
+  opacity: 0.5;
   cursor: not-allowed;
 }
 
 .success-message {
-  background: #ecfdf5;
-  border: 1px solid #a7f3d0;
-  color: #065f46;
-  padding: 1rem;
-  border-radius: 8px;
-  margin-bottom: 1rem;
-  font-size: 0.938rem;
+  background: var(--color-success-soft);
+  border: var(--border-width) solid var(--color-success);
+  color: var(--color-success-strong);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  margin-bottom: var(--space-4);
+  font-size: var(--font-size-base);
+  overflow-wrap: anywhere;
 }
 
 .success-message a {
-  color: #047857;
-  font-weight: 600;
-  margin-left: 0.5rem;
+  color: var(--color-success-strong);
+  font-weight: var(--font-weight-semibold);
+  margin-left: var(--space-2);
+  border-radius: var(--radius-sm);
+}
+
+.success-message a:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
 }
 
 .empty-state {
   text-align: center;
-  padding: 2rem 1rem;
-  color: #64748b;
-  font-size: 0.938rem;
+  padding: var(--space-8) var(--space-4);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-base);
 }
 
+/* Minimum width before the table scrolls inside its card. */
 .restock-table {
   min-width: 640px;
 }
@@ -352,20 +403,26 @@ export default {
 .restock-table .num {
   text-align: right;
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
-@media (max-width: 480px) {
-  .card-header {
-    flex-wrap: wrap;
-    gap: 0.75rem;
+@media (max-width: 767px) {
+  .stats-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .budget-value {
+    font-size: var(--font-size-xl);
+  }
+
+  /* Taller hit area for the slider thumb on touch screens. */
+  .budget-slider {
+    height: var(--tap-target);
   }
 
   .place-order-btn {
     width: 100%;
-  }
-
-  .budget-value {
-    font-size: 1.5rem;
+    height: var(--tap-target);
   }
 }
 </style>

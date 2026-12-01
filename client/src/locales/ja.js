@@ -8,7 +8,18 @@ export default {
     demandForecast: '需要予測',
     restocking: '補充発注',
     companyName: '触媒コンポーネンツ',
-    subtitle: '在庫管理システム'
+    subtitle: '在庫管理システム',
+    // Sidebar chrome added by the UI redesign (presentation only)
+    groups: {
+      overview: '概要',
+      operations: 'オペレーション',
+      finance: '財務'
+    },
+    openMenu: 'ナビゲーションを開く',
+    closeMenu: 'ナビゲーションを閉じる',
+    collapse: 'サイドバーを折りたたむ',
+    expand: 'サイドバーを展開する',
+    mainNav: 'メインナビゲーション'
   },
 
   // Dashboard
@@ -209,6 +220,8 @@ export default {
 
   // Filters
   filters: {
+    reset: 'すべてのフィルターをリセット',
+    toggle: 'フィルター',
     timePeriod: '期間',
     location: '場所',
     category: 'カテゴリ',

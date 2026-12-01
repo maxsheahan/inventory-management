@@ -8,7 +8,18 @@ export default {
     demandForecast: 'Demand Forecast',
     restocking: 'Restocking',
     companyName: 'Catalyst Components',
-    subtitle: 'Inventory Management System'
+    subtitle: 'Inventory Management System',
+    // Sidebar chrome added by the UI redesign (presentation only)
+    groups: {
+      overview: 'Overview',
+      operations: 'Operations',
+      finance: 'Finance'
+    },
+    openMenu: 'Open navigation',
+    closeMenu: 'Close navigation',
+    collapse: 'Collapse sidebar',
+    expand: 'Expand sidebar',
+    mainNav: 'Main navigation'
   },
 
   // Dashboard
@@ -209,6 +220,8 @@ export default {
 
   // Filters
   filters: {
+    reset: 'Reset all filters',
+    toggle: 'Filters',
     timePeriod: 'Time Period',
     location: 'Location',
     category: 'Category',
