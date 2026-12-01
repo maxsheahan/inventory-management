@@ -191,7 +191,7 @@ export default {
   name: 'CopilotPanel',
   setup() {
     const { t, currentCurrency, translateProductName } = useI18n()
-    const { isOpen, messages, close, newMessageId } = useCopilot()
+    const { isOpen, messages, close, newMessageId, pendingQuestion, takePendingQuestion } = useCopilot()
 
     const panel = ref(null)
     const thread = ref(null)
@@ -355,6 +355,17 @@ export default {
         }
       }
     })
+
+    // Another page queued a question (Today's "Plan transfer"). Send it once the
+    // panel is open and not mid-answer; if an answer is in flight, the loading
+    // watcher retries when it lands. The user's unsent draft is kept.
+    const flushPendingQuestion = () => {
+      if (!isOpen.value || loading.value || !pendingQuestion.value) return
+      const keepDraft = draft.value
+      send(takePendingQuestion())
+      draft.value = keepDraft
+    }
+    watch([pendingQuestion, isOpen, loading], flushPendingQuestion, { immediate: true })
 
     onMounted(() => phoneMq.addEventListener('change', onPhoneChange))
     onUnmounted(() => {

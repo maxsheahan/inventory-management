@@ -72,7 +72,7 @@
                 :to="item.to"
                 class="nav-item"
                 :class="{ active: isActive(item.to) }"
-                :title="isCollapsed ? itemLabel(item) : undefined"
+                :title="isCollapsed ? itemTitle(item) : undefined"
               >
                 <svg class="nav-icon" viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path :d="item.icon" />
@@ -80,6 +80,11 @@
                 <span class="nav-label" :class="{ 'visually-hidden': isCollapsed }">
                   {{ itemLabel(item) }}
                 </span>
+                <!-- Open-item count for Today; a corner dot-count on the icon rail -->
+                <template v-if="item.showCount && actionCount > 0">
+                  <span class="nav-badge" aria-hidden="true">{{ actionCount }}</span>
+                  <span class="visually-hidden">{{ t('nav.todayOpen', { count: actionCount }) }}</span>
+                </template>
               </router-link>
             </li>
           </ul>
@@ -140,10 +145,13 @@ import { useI18n } from '../composables/useI18n'
 import LanguageSwitcher from './LanguageSwitcher.vue'
 import ProfileMenu from './ProfileMenu.vue'
 import { useCopilot } from '../composables/useCopilot'
+import { useActionQueue } from '../composables/useActionQueue'
 
 // Icon paths for a 20x20 viewBox, stroked with currentColor
 const ICONS = {
   overview: 'M3.5 3.5h5v6h-5zM11.5 3.5h5v4h-5zM11.5 10.5h5v6h-5zM3.5 12.5h5v4h-5z',
+  // Calendar page with a check mark: today's decisions
+  today: 'M4 5h12v11.5H4zM4 8.5h12M7.5 3v3M12.5 3v3M7.5 12.5l2 2 3.5-3.5',
   inventory: 'M3 6.5L10 3l7 3.5v7L10 17l-7-3.5zM3 6.5L10 10l7-3.5M10 10v7',
   orders: 'M6 3.5h8a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-11a1 1 0 0 1 1-1zM8 7.5h4M8 10.5h4M8 13.5h2.5',
   restocking: 'M15.5 8.5A6 6 0 0 0 4.8 6.5M4.5 3.5v3h3M4.5 11.5a6 6 0 0 0 10.7 2M15.5 16.5v-3h-3',
@@ -163,7 +171,10 @@ const NAV_GROUPS = [
   {
     id: 'overview',
     labelKey: 'nav.groups.overview',
-    items: [{ to: '/', labelKey: 'nav.overview', icon: ICONS.overview }]
+    items: [
+      { to: '/today', labelKey: 'nav.today', icon: ICONS.today, showCount: true },
+      { to: '/', labelKey: 'nav.overview', icon: ICONS.overview }
+    ]
   },
   {
     id: 'operations',
@@ -231,6 +242,9 @@ export default {
     const { isOpen: copilotOpen, open: openCopilotPanel } = useCopilot()
     const panel = ref(null)
 
+    // Badge count shares state with the Today page, so it stays in sync
+    const { openCount: actionCount, ensureLoaded: ensureActionsLoaded } = useActionQueue()
+
     const mode = computed(() => {
       if (isPhone.value) return 'phone'
       return isDesktop.value ? 'desktop' : 'tablet'
@@ -246,6 +260,11 @@ export default {
 
     const isActive = (to) => route.path === to
     const itemLabel = (item) => (item.labelKey ? t(item.labelKey) : item.label)
+    // Icon-rail tooltip carries the count the hidden label would have shown
+    const itemTitle = (item) =>
+      item.showCount && actionCount.value > 0
+        ? `${itemLabel(item)} (${actionCount.value})`
+        : itemLabel(item)
 
     const toggleCollapse = () => {
       if (mode.value === 'desktop') {
@@ -356,6 +375,7 @@ export default {
     }
 
     onMounted(() => {
+      ensureActionsLoaded()
       desktopMq.addEventListener('change', onDesktopChange)
       phoneMq.addEventListener('change', onPhoneChange)
     })
@@ -385,6 +405,8 @@ export default {
       panel,
       isActive,
       itemLabel,
+      itemTitle,
+      actionCount,
       toggleCollapse,
       openDrawer,
       closeDrawer,
@@ -552,6 +574,38 @@ export default {
 
 .nav-icon {
   flex-shrink: 0;
+}
+
+.nav-badge {
+  flex-shrink: 0;
+  min-width: var(--space-5);
+  padding: 0 calc(var(--space-1) * 1.5);
+  border-radius: var(--radius-full);
+  background: var(--color-surface-hover);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--space-5);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.nav-item.active .nav-badge {
+  background: var(--color-accent);
+  color: var(--color-text-inverse);
+}
+
+/* Icon rail: the count rides the icon's top-right corner */
+.is-collapsed .nav-badge {
+  position: absolute;
+  top: calc(var(--space-1) / 2);
+  right: calc(var(--space-1) / 2);
+  min-width: var(--space-4);
+  padding: 0 var(--space-1);
+  line-height: var(--space-4);
+  font-size: calc(var(--font-size-xs) * 0.85);
+  background: var(--color-accent);
+  color: var(--color-text-inverse);
 }
 
 .nav-label {

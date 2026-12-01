@@ -1,6 +1,8 @@
 export default {
   // Navigation
   nav: {
+    today: '今日',
+    todayOpen: '未対応 {count}件',
     overview: '概要',
     inventory: '在庫',
     orders: '注文',
@@ -416,6 +418,79 @@ export default {
     dueDate: '期限',
     addTask: 'タスクを追加',
     noTasks: 'タスクがありません。上記からタスクを追加してください！'
+  },
+
+  // 今日: 優先順位付きのアクション一覧
+  today: {
+    title: '今日',
+    asOf: 'データ基準日: {date}',
+    summaryOne: '判断事項 1件',
+    summaryMany: '判断事項 {count}件',
+    summaryNone: '未対応の判断事項はありません',
+    summaryUrgent: 'うち緊急 {count}件',
+    listSeparator: '、',
+    lineItem: '{sku} {quantity}個',
+    severity: {
+      high: '緊急',
+      medium: '重要',
+      low: '余裕があれば'
+    },
+    kind: {
+      transfer_backorder: '入荷待ちの倉庫間移動',
+      overdue_backorders: '納期超過の入荷待ち',
+      low_stock: '在庫不足',
+      restock_rising: '需要増加'
+    },
+    valueLabel: {
+      transfer_backorder: '注文額',
+      overdue_backorders: '保留中',
+      low_stock: '補充額',
+      restock_rising: '発注額'
+    },
+    transferBackorder: {
+      title: '{order}を{source}から出荷',
+      why: '{customer}は{warehouse}で{items}を待っています。{source}から融通できます(注文額 {value})',
+      question: '{order}を満たすため、{items}を{source}から{warehouse}へ移動する計画を立ててください'
+    },
+    overdueBackorders: {
+      title: '入荷待ちの注文 {count}件が納期を過ぎています',
+      titleOne: '入荷待ちの注文 1件が納期を過ぎています',
+      why: '{value}が保留中。最も古いのは{order}({customer})、{days}日遅延'
+    },
+    lowStock: {
+      title: '{warehouse}の{sku}を補充',
+      why: '在庫 {onHand}、発注点 {reorder}({shortfall}不足)',
+      transferFrom: '{source}から補えます',
+      question: '{sku}を発注点まで戻すため、{shortfall}個を{source}から{warehouse}へ移動する計画を立ててください'
+    },
+    restockRising: {
+      title: '需要が伸びている {count}品目を補充',
+      titleOne: '需要が伸びている 1品目を補充',
+      why: '{value}で来月の予測増加分をまかなえます',
+      line: '{quantity} x {unitCost}',
+      reviewNote: '作成前にご確認ください: {value}の補充発注が確定します。'
+    },
+    actions: {
+      planTransfer: '移動を計画',
+      createOrder: '発注を作成',
+      creating: '作成中...',
+      viewOrders: '注文を見る',
+      viewInventory: '在庫を見る',
+      done: '完了',
+      restore: '元に戻す'
+    },
+    orderCreated: '発注 {number} を作成しました',
+    orderError: '発注を作成できませんでした。',
+    showDone: '完了済み {count}件を表示',
+    hideDone: '完了済みを隠す',
+    doneHeading: '完了済み',
+    loadingLabel: '今日の判断事項を読み込み中',
+    error: '今日の判断事項を読み込めませんでした。',
+    retry: '再試行',
+    emptyTitle: '問題なし',
+    emptyBody: '今日判断が必要な項目はありません。',
+    allDoneTitle: 'すべて完了しました',
+    allDoneBody: '今日のリストの判断事項はすべて対応済みです。'
   },
 
   // Language

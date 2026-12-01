@@ -1,6 +1,8 @@
 export default {
   // Navigation
   nav: {
+    today: 'Today',
+    todayOpen: '{count} open',
     overview: 'Overview',
     inventory: 'Inventory',
     orders: 'Orders',
@@ -416,6 +418,79 @@ export default {
     dueDate: 'Due Date',
     addTask: 'Add Task',
     noTasks: 'No tasks yet. Add your first task above!'
+  },
+
+  // Today: the ranked action queue
+  today: {
+    title: 'Today',
+    asOf: 'Data as of {date}',
+    summaryOne: '1 decision',
+    summaryMany: '{count} decisions',
+    summaryNone: 'No open decisions',
+    summaryUrgent: '{count} urgent',
+    listSeparator: ', ',
+    lineItem: '{quantity} {sku}',
+    severity: {
+      high: 'Urgent',
+      medium: 'Important',
+      low: 'When you can'
+    },
+    kind: {
+      transfer_backorder: 'Backorder transfer',
+      overdue_backorders: 'Overdue backorders',
+      low_stock: 'Low stock',
+      restock_rising: 'Rising demand'
+    },
+    valueLabel: {
+      transfer_backorder: 'order value',
+      overdue_backorders: 'waiting',
+      low_stock: 'to restore',
+      restock_rising: 'to order'
+    },
+    transferBackorder: {
+      title: 'Fill {order} from {source}',
+      why: '{customer} has waited on {items} in {warehouse}; {source} can spare it ({value} order)',
+      question: 'Plan a transfer of {items} from {source} to {warehouse} to fill {order}'
+    },
+    overdueBackorders: {
+      title: '{count} backordered orders are past their promised date',
+      titleOne: '1 backordered order is past its promised date',
+      why: '{value} waiting; oldest {order} ({customer}), {days} days late'
+    },
+    lowStock: {
+      title: 'Restore {sku} in {warehouse}',
+      why: '{onHand} on hand, reorder point {reorder} ({shortfall} short)',
+      transferFrom: '{source} can cover it',
+      question: 'Plan a transfer of {shortfall} {sku} from {source} to {warehouse} to bring it back to its reorder point'
+    },
+    restockRising: {
+      title: 'Restock {count} rising-demand items',
+      titleOne: 'Restock 1 rising-demand item',
+      why: "{value} covers next month's forecast increase",
+      line: '{quantity} x {unitCost}',
+      reviewNote: 'Review before creating: this places a {value} restock order.'
+    },
+    actions: {
+      planTransfer: 'Plan transfer',
+      createOrder: 'Create order',
+      creating: 'Creating...',
+      viewOrders: 'View orders',
+      viewInventory: 'View inventory',
+      done: 'Done',
+      restore: 'Restore'
+    },
+    orderCreated: 'Order {number} created',
+    orderError: 'Could not create the order.',
+    showDone: 'Show {count} done',
+    hideDone: 'Hide done',
+    doneHeading: 'Done',
+    loadingLabel: "Loading today's decisions",
+    error: "Could not load today's decisions.",
+    retry: 'Try again',
+    emptyTitle: 'All clear',
+    emptyBody: 'Nothing needs a decision today.',
+    allDoneTitle: 'Everything is done',
+    allDoneBody: 'You have handled every decision on today\'s list.'
   },
 
   // Language
