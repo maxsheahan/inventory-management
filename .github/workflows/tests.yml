@@ -1,0 +1,33 @@
+name: Backend tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# A newer push to the same PR makes the older run pointless.
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up uv and Python
+        uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.13"
+
+      # tests/pytest.ini sets testpaths, so pytest runs from tests/ using the
+      # server project's dependencies (pytest is a uv dev-dependency there).
+      - name: Run backend tests
+        working-directory: tests
+        run: uv run --project ../server pytest
