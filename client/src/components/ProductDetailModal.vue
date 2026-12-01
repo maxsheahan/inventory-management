@@ -11,8 +11,8 @@
           @click.stop
         >
           <div class="modal-header">
-            <h3 id="product-modal-title" class="modal-title">Product Details</h3>
-            <button class="close-button" aria-label="Close" @click="close">
+            <h3 id="product-modal-title" class="modal-title">{{ t('modals.product.title') }}</h3>
+            <button class="close-button" :aria-label="t('common.close')" @click="close">
               <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
                 <path d="M15 5L5 15M5 5L15 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
               </svg>
@@ -29,54 +29,54 @@
               </div>
               <div class="product-title-section">
                 <h4 class="product-name">{{ product.name }}</h4>
-                <div class="product-sku">SKU: {{ product.sku }}</div>
+                <div class="product-sku">{{ t('modals.sku', { sku: product.sku }) }}</div>
               </div>
               <span class="stock-badge" :class="getStockBadgeClass(product.stockLevel)">
-                {{ product.stockLevel }}
+                {{ stockLevelLabel(product.stockLevel) }}
               </span>
             </div>
 
             <div class="info-grid">
               <div class="info-item">
-                <div class="info-label">Category</div>
+                <div class="info-label">{{ t('modals.product.category') }}</div>
                 <div class="info-value">{{ product.category }}</div>
               </div>
 
               <div class="info-item">
-                <div class="info-label">Warehouse</div>
+                <div class="info-label">{{ t('modals.product.warehouse') }}</div>
                 <div class="info-value">{{ product.warehouse }}</div>
               </div>
 
               <div class="info-item">
-                <div class="info-label">Units Ordered</div>
+                <div class="info-label">{{ t('modals.product.unitsOrdered') }}</div>
                 <div class="info-value">{{ product.unitsOrdered }}</div>
               </div>
 
               <div class="info-item">
-                <div class="info-label">Total Revenue</div>
+                <div class="info-label">{{ t('modals.product.totalRevenue') }}</div>
                 <div class="info-value">{{ currencySymbol }}{{ product.revenue.toLocaleString() }}</div>
               </div>
 
               <div class="info-item">
-                <div class="info-label">Current Stock</div>
-                <div class="info-value">{{ product.quantityOnHand }} units</div>
+                <div class="info-label">{{ t('modals.product.currentStock') }}</div>
+                <div class="info-value">{{ t('modals.units', { count: product.quantityOnHand }) }}</div>
               </div>
 
               <div class="info-item">
-                <div class="info-label">Reorder Point</div>
-                <div class="info-value">{{ product.reorderPoint }} units</div>
+                <div class="info-label">{{ t('modals.product.reorderPoint') }}</div>
+                <div class="info-value">{{ t('modals.units', { count: product.reorderPoint }) }}</div>
               </div>
 
               <div class="info-item">
-                <div class="info-label">First Order Date</div>
+                <div class="info-label">{{ t('modals.product.firstOrderDate') }}</div>
                 <div class="info-value">{{ formatDate(product.firstOrderDate) }}</div>
               </div>
 
               <div class="info-item">
-                <div class="info-label">Stock Status</div>
+                <div class="info-label">{{ t('modals.product.stockStatus') }}</div>
                 <div class="info-value">
                   <span :class="['badge', getStockBadgeClass(product.stockLevel)]">
-                    {{ product.stockLevel }}
+                    {{ stockLevelLabel(product.stockLevel) }}
                   </span>
                 </div>
               </div>
@@ -84,7 +84,7 @@
           </div>
 
           <div class="modal-footer">
-            <button class="btn-secondary" @click="close">Close</button>
+            <button class="btn-secondary" @click="close">{{ t('common.close') }}</button>
           </div>
         </div>
       </div>
@@ -97,7 +97,7 @@ import { computed, ref } from 'vue'
 import { useDialog } from '../composables/useDialog'
 import { useI18n } from '../composables/useI18n'
 
-const { currentCurrency } = useI18n()
+const { t, currentCurrency } = useI18n()
 
 const currencySymbol = computed(() => {
   return currentCurrency.value === 'JPY' ? '¥' : '$'
@@ -129,13 +129,19 @@ useDialog({
 })
 
 const formatDate = (dateString) => {
-  if (!dateString) return 'N/A'
+  if (!dateString) return t('reports.notAvailable')
   const date = new Date(dateString)
   return date.toLocaleDateString('en-US', {
     year: 'numeric',
     month: 'long',
     day: 'numeric'
   })
+}
+
+// Display text only; classes keep keying off the English stockLevel value
+const stockLevelLabel = (stockLevel) => {
+  const keys = { 'In Stock': 'inStock', 'Low Stock': 'lowStock', 'Out of Stock': 'outOfStock' }
+  return keys[stockLevel] ? t(`status.${keys[stockLevel]}`) : (stockLevel === 'Unknown' ? t('status.unknown') : stockLevel)
 }
 
 const getStockBadgeClass = (stockLevel) => {

@@ -477,6 +477,12 @@ export default {
       // Calculate top products from filtered order data
       const productMap = {}
 
+      // Index inventory by SKU once (first match wins, same as the old find())
+      const inventoryBySku = new Map()
+      inventoryItems.value.forEach(i => {
+        if (!inventoryBySku.has(i.sku)) inventoryBySku.set(i.sku, i)
+      })
+
       // allOrders is already filtered by API based on: month, warehouse, category, status
       allOrders.value.forEach(order => {
         if (order.items) {
@@ -485,7 +491,7 @@ export default {
 
             // Find matching inventory item to get full product details
             // Note: inventoryItems is also filtered by API based on: warehouse, category
-            const invItem = inventoryItems.value.find(i => i.sku === sku)
+            const invItem = inventoryBySku.get(sku)
 
             // Skip products that don't match current inventory filters
             // (e.g., if filtering by warehouse A, don't show products from warehouse B)
