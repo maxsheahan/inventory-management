@@ -133,7 +133,7 @@ const ICONS = {
 }
 
 // Single source for the nav. Routes and label keys match the old top nav exactly.
-// "Reports" has no i18n key in the locale files, so it stays a literal label.
+// Every label comes from nav.* in the locale files.
 const NAV_GROUPS = [
   {
     id: 'overview',
@@ -155,7 +155,7 @@ const NAV_GROUPS = [
     labelKey: 'nav.groups.finance',
     items: [
       { to: '/spending', labelKey: 'nav.finance', icon: ICONS.finance },
-      { to: '/reports', label: 'Reports', icon: ICONS.reports }
+      { to: '/reports', labelKey: 'nav.reports', icon: ICONS.reports }
     ]
   }
 ]
