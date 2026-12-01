@@ -8,7 +8,7 @@ from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
-from typing import List, Optional
+from typing import List, Literal, Optional
 from pydantic import BaseModel, Field
 from mock_data import inventory_items, orders, demand_forecasts, backlog_items, spending_summary, monthly_spending, category_spending, recent_transactions, purchase_orders
 
@@ -189,6 +189,28 @@ restock_orders: List[dict] = []
 # concurrent POSTs.
 _restock_lock = threading.Lock()
 _restock_counter = itertools.count(1)
+
+# Tasks added from the Tasks panel. The client also shows built-in sample tasks
+# with ids 1-5 (client/src/composables/useAuth.js) and matches ids against those
+# first, so server ids start above that range. In memory only, like
+# restock_orders: lost when the backend restarts.
+TASK_ID_START = 1000
+
+
+class TaskCreate(BaseModel):
+    title: str = Field(min_length=1, max_length=200)
+    priority: Literal["low", "medium", "high"] = "medium"
+    dueDate: date
+
+
+class Task(TaskCreate):
+    id: int
+    status: Literal["pending", "completed"] = "pending"
+
+
+tasks: List[dict] = []
+_tasks_lock = threading.Lock()
+_task_counter = itertools.count(TASK_ID_START)
 
 # Increasing demand is restocked before stable demand; anything else never
 # produces a positive gap, so it is not ranked.
@@ -506,6 +528,40 @@ def get_monthly_trends(
         data['revenue'] = round(data['revenue'], 2)
     result.sort(key=lambda x: x['month'])
     return result
+
+@app.get("/api/tasks", response_model=List[Task])
+def get_tasks():
+    """Tasks added through the API, newest first (the client prepends new ones)."""
+    return list(reversed(tasks))
+
+
+@app.post("/api/tasks", response_model=Task, status_code=201)
+def create_task(body: TaskCreate):
+    with _tasks_lock:
+        task = {**body.model_dump(), "id": next(_task_counter), "status": "pending"}
+        tasks.append(task)
+    return task
+
+
+@app.delete("/api/tasks/{task_id}", response_model=Task)
+def delete_task(task_id: int):
+    with _tasks_lock:
+        for i, task in enumerate(tasks):
+            if task["id"] == task_id:
+                return tasks.pop(i)
+    raise HTTPException(status_code=404, detail=f"Task {task_id} not found")
+
+
+@app.patch("/api/tasks/{task_id}", response_model=Task)
+def toggle_task(task_id: int):
+    """Flip a task between pending and completed."""
+    with _tasks_lock:
+        for task in tasks:
+            if task["id"] == task_id:
+                task["status"] = "completed" if task["status"] == "pending" else "pending"
+                return task
+    raise HTTPException(status_code=404, detail=f"Task {task_id} not found")
+
 
 if __name__ == "__main__":
     import uvicorn
