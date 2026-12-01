@@ -212,7 +212,16 @@ export default {
           items: recommendation.value.items.map(i => ({ sku: i.sku, quantity: i.quantity }))
         })
       } catch (err) {
-        orderError.value = err.response?.data?.detail || err.message
+        // A 422 validation error carries `detail` as an array of objects that can
+        // echo the submitted input; show a fixed readable message instead.
+        const detail = err.response?.data?.detail
+        if (typeof detail === 'string' && detail) {
+          orderError.value = detail
+        } else if (Array.isArray(detail) || err.response?.status === 422) {
+          orderError.value = t('restocking.orderInvalid')
+        } else {
+          orderError.value = err.message
+        }
       } finally {
         submitting.value = false
       }

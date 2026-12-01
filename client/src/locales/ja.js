@@ -68,7 +68,8 @@ export default {
       daysDelayed: '遅延日数',
       priority: '優先度',
       unitsShort: '単位不足',
-      days: '日'
+      days: '日',
+      viewDetails: '注文 {orderId}（{sku}）の在庫不足の詳細を表示'
     },
     topProducts: {
       title: '収益別トップ製品',
@@ -81,7 +82,8 @@ export default {
       unitsOrdered: '注文数量',
       firstOrder: '初回注文',
       inStock: '在庫あり',
-      lowStock: '在庫僅少'
+      lowStock: '在庫僅少',
+      viewDetails: '{name} の詳細を表示'
     }
   },
 
@@ -92,6 +94,9 @@ export default {
     stockLevels: '在庫レベル',
     skus: 'SKU',
     searchPlaceholder: '品目名で検索...',
+    searchLabel: '品目名で在庫を検索',
+    viewDetails: '{sku}、{name} の詳細を表示',
+    empty: '現在のフィルターまたは検索に一致する在庫品目がありません。',
     clearSearch: '検索をクリア',
     totalItems: '総品目数',
     totalValue: '総価値',
@@ -178,6 +183,7 @@ export default {
       costs: '総コスト'
     },
     monthlyCostFlow: {
+      viewDetails: '{month}のコスト内訳を表示',
       title: '月別コストフロー',
       procurement: '調達',
       operational: '運営',
@@ -194,7 +200,8 @@ export default {
       description: '説明',
       vendor: 'ベンダー',
       date: '日付',
-      amount: '金額'
+      amount: '金額',
+      viewDetails: '取引 {id}: {description} の詳細を表示'
     }
   },
 
@@ -298,6 +305,7 @@ export default {
     placingOrder: '発注中...',
     orderSuccess: '注文 {orderNumber} を送信しました。リードタイム: {leadTime}日',
     viewOrder: '注文ページで確認',
+    orderInvalid: '依頼内容が正しくないため、注文を確定できませんでした。推奨内容を再読み込みして、もう一度お試しください。',
     table: {
       sku: 'SKU',
       item: '品目',
@@ -401,7 +409,14 @@ export default {
     priority: '優先度',
     dueDate: '期限',
     addTask: 'タスクを追加',
-    noTasks: 'タスクがありません。上記からタスクを追加してください！'
+    noTasks: 'タスクがありません。上記からタスクを追加してください！',
+    deleteTask: 'タスクを削除: {title}',
+    errors: {
+      load: 'タスクを読み込めませんでした。後でもう一度お試しください。',
+      add: 'タスクを追加できませんでした。もう一度お試しください。',
+      delete: 'タスクを削除できませんでした。もう一度お試しください。',
+      toggle: 'タスクを更新できませんでした。もう一度お試しください。'
+    }
   },
 
   // Language

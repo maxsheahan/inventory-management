@@ -19,6 +19,7 @@
               v-model="searchQuery"
               type="text"
               :placeholder="t('inventory.searchPlaceholder')"
+              :aria-label="t('inventory.searchLabel')"
               class="search-input"
             />
             <button
@@ -50,13 +51,24 @@
               </tr>
             </thead>
             <tbody>
+              <tr v-if="filteredItems.length === 0">
+                <td colspan="9" class="empty-state">{{ t('inventory.empty') }}</td>
+              </tr>
               <tr
                 v-for="item in filteredItems"
                 :key="item.id"
                 class="clickable-row"
                 @click="showItemDetail(item)"
               >
-                <td><strong>{{ item.sku }}</strong></td>
+                <td>
+                  <!-- Real button so keyboard users can open the detail; row click stays for mouse -->
+                  <button
+                    type="button"
+                    class="row-link"
+                    :aria-label="t('inventory.viewDetails', { sku: item.sku, name: translateProductName(item.name) })"
+                    @click.stop="showItemDetail(item)"
+                  ><strong>{{ item.sku }}</strong></button>
+                </td>
                 <td>{{ translateProductName(item.name) }}</td>
                 <td>{{ translateCategory(item.category) }}</td>
                 <td class="num"><strong>{{ item.quantity_on_hand }}</strong></td>
@@ -150,19 +162,28 @@ export default {
       })
     })
 
+    // Rapid filter changes can resolve out of order; only the latest request
+    // may write state or clear the loading flag.
+    let latestRequestId = 0
+
     const loadInventory = async () => {
+      const requestId = ++latestRequestId
       try {
         loading.value = true
+        error.value = null
         const filters = getCurrentFilters()
         // Inventory doesn't support month/status filters, only warehouse and category
-        items.value = await api.getInventory({
+        const result = await api.getInventory({
           warehouse: filters.warehouse,
           category: filters.category
         })
+        if (requestId !== latestRequestId) return
+        items.value = result
       } catch (err) {
+        if (requestId !== latestRequestId) return
         error.value = 'Failed to load inventory: ' + err.message
       } finally {
-        loading.value = false
+        if (requestId === latestRequestId) loading.value = false
       }
     }
 
@@ -334,6 +355,14 @@ export default {
 
 .clickable-row:hover {
   background: var(--color-surface-hover);
+}
+
+/* Same look as the empty states on Orders and Restocking. */
+.empty-state {
+  text-align: center;
+  padding: var(--space-8) var(--space-4);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-base);
 }
 
 @media (max-width: 767px) {

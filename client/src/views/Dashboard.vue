@@ -187,7 +187,15 @@
                   v-for="item in backlogItems"
                   :key="item.id"
                 >
-                  <td @click="showBacklogDetail(item)" style="cursor: pointer;"><strong>{{ item.order_id }}</strong></td>
+                  <td @click="showBacklogDetail(item)" style="cursor: pointer;">
+                    <!-- Real button so keyboard users can open the detail; row click stays for mouse -->
+                    <button
+                      type="button"
+                      class="row-link"
+                      :aria-label="t('dashboard.inventoryShortages.viewDetails', { orderId: item.order_id, sku: item.item_sku })"
+                      @click.stop="showBacklogDetail(item)"
+                    ><strong>{{ item.order_id }}</strong></button>
+                  </td>
                   <td @click="showBacklogDetail(item)" style="cursor: pointer;"><strong>{{ item.item_sku }}</strong></td>
                   <td @click="showBacklogDetail(item)" style="cursor: pointer;">{{ translateProductName(item.item_name) }}</td>
                   <td class="num" @click="showBacklogDetail(item)" style="cursor: pointer;">{{ item.quantity_needed }}</td>
@@ -238,7 +246,14 @@
                   class="clickable-row"
                   @click="showProductDetail(item)"
                 >
-                  <td><strong>{{ translateProductName(item.name) }}</strong></td>
+                  <td>
+                    <button
+                      type="button"
+                      class="row-link"
+                      :aria-label="t('dashboard.topProducts.viewDetails', { name: translateProductName(item.name) })"
+                      @click.stop="showProductDetail(item)"
+                    ><strong>{{ translateProductName(item.name) }}</strong></button>
+                  </td>
                   <td>{{ item.sku }}</td>
                   <td>{{ translateCategory(item.category) }}</td>
                   <td class="num">{{ item.unitsOrdered }}</td>
@@ -530,9 +545,15 @@ export default {
       return allBacklogItems.value.filter(b => validSkus.has(b.item_sku))
     })
 
+    // Rapid filter changes can resolve out of order; only the latest request
+    // may write state or clear the loading flag.
+    let latestLoadId = 0
+
     const loadData = async () => {
+      const requestId = ++latestLoadId
       try {
         loading.value = true
+        error.value = null
         const filters = getCurrentFilters()
 
         const [summaryData, ordersData, inventoryData, backlogData] = await Promise.all([
@@ -541,15 +562,17 @@ export default {
           api.getInventory(filters),
           api.getBacklog()
         ])
+        if (requestId !== latestLoadId) return
 
         summary.value = summaryData
         allOrders.value = ordersData
         inventoryItems.value = inventoryData
         allBacklogItems.value = backlogData
       } catch (err) {
+        if (requestId !== latestLoadId) return
         error.value = 'Failed to load dashboard data: ' + err.message
       } finally {
-        loading.value = false
+        if (requestId === latestLoadId) loading.value = false
       }
     }
 

@@ -19,7 +19,8 @@
     <TasksModal
       :is-open="showTasks"
       :tasks="tasks"
-      @close="showTasks = false"
+      :error="taskError"
+      @close="closeTasks"
       @add-task="addTask"
       @delete-task="deleteTask"
       @toggle-task="toggleTask"
@@ -59,25 +60,47 @@ export default {
       return [...currentUser.value.tasks, ...apiTasks.value]
     })
 
+    // Translated message for the last failed task action, shown inside TasksModal
+    const taskError = ref('')
+
+    // Closing the modal drops any stale task error
+    const closeTasks = () => {
+      showTasks.value = false
+      taskError.value = ''
+    }
+
+    // The task handlers below return true on success and false on failure, and
+    // set taskError on failure, so the modal can react (e.g. keep the form filled).
     const loadTasks = async () => {
       try {
         apiTasks.value = await api.getTasks()
+        return true
       } catch (err) {
         console.error('Failed to load tasks:', err)
+        taskError.value = t('tasks.errors.load')
+        return false
       }
     }
 
-    const addTask = async (taskData) => {
+    // `done` lets the modal learn the result of an add (emits cannot return values)
+    const addTask = async (taskData, done) => {
+      taskError.value = ''
+      let saved = false
       try {
         const newTask = await api.createTask(taskData)
         // Add new task to the beginning of the array
         apiTasks.value.unshift(newTask)
+        saved = true
       } catch (err) {
         console.error('Failed to add task:', err)
+        taskError.value = t('tasks.errors.add')
       }
+      if (typeof done === 'function') done(saved)
+      return saved
     }
 
     const deleteTask = async (taskId) => {
+      taskError.value = ''
       try {
         // Check if it's a mock task (from currentUser)
         const isMockTask = currentUser.value.tasks.some(t => t.id === taskId)
@@ -93,12 +116,16 @@ export default {
           await api.deleteTask(taskId)
           apiTasks.value = apiTasks.value.filter(t => t.id !== taskId)
         }
+        return true
       } catch (err) {
         console.error('Failed to delete task:', err)
+        taskError.value = t('tasks.errors.delete')
+        return false
       }
     }
 
     const toggleTask = async (taskId) => {
+      taskError.value = ''
       try {
         // Check if it's a mock task (from currentUser)
         const mockTask = currentUser.value.tasks.find(t => t.id === taskId)
@@ -114,8 +141,11 @@ export default {
             apiTasks.value[index] = updatedTask
           }
         }
+        return true
       } catch (err) {
         console.error('Failed to toggle task:', err)
+        taskError.value = t('tasks.errors.toggle')
+        return false
       }
     }
 
@@ -126,6 +156,8 @@ export default {
       showProfileDetails,
       showTasks,
       tasks,
+      taskError,
+      closeTasks,
       addTask,
       deleteTask,
       toggleTask

@@ -2,9 +2,16 @@
   <Teleport to="body">
     <Transition name="modal">
       <div v-if="isOpen && backlogItem" class="modal-overlay" @click="close">
-        <div class="modal-container" @click.stop>
+        <div
+          ref="dialogEl"
+          class="modal-container"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="backlog-modal-title"
+          @click.stop
+        >
           <div class="modal-header">
-            <h3 class="modal-title">Inventory Shortage Details</h3>
+            <h3 id="backlog-modal-title" class="modal-title">Inventory Shortage Details</h3>
             <button class="close-button" aria-label="Close" @click="close">
               <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
                 <path d="M15 5L5 15M5 5L15 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
@@ -85,7 +92,8 @@
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
+import { useDialog } from '../composables/useDialog'
 import { useI18n } from '../composables/useI18n'
 
 const { translateProductName } = useI18n()
@@ -111,6 +119,14 @@ const shortage = computed(() => {
 const close = () => {
   emit('close')
 }
+
+// Focus trap, Escape to close, focus restored to the opener
+const dialogEl = ref(null)
+useDialog({
+  isOpen: computed(() => props.isOpen && !!props.backlogItem),
+  panel: dialogEl,
+  onClose: close
+})
 
 const formatDate = (dateString) => {
   if (!dateString) return 'N/A'

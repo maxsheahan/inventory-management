@@ -2,9 +2,16 @@
   <Teleport to="body">
     <Transition name="modal">
       <div v-if="isOpen && inventoryItem" class="modal-overlay" @click="close">
-        <div class="modal-container" @click.stop>
+        <div
+          ref="dialogEl"
+          class="modal-container"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="inventory-modal-title"
+          @click.stop
+        >
           <div class="modal-header">
-            <h3 class="modal-title">Inventory Item Details</h3>
+            <h3 id="inventory-modal-title" class="modal-title">Inventory Item Details</h3>
             <button class="close-button" aria-label="Close" @click="close">
               <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
                 <path d="M15 5L5 15M5 5L15 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
@@ -105,7 +112,8 @@
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
+import { useDialog } from '../composables/useDialog'
 import { useI18n } from '../composables/useI18n'
 
 const { currentCurrency, translateProductName, translateWarehouse } = useI18n()
@@ -140,6 +148,14 @@ const stockPercentage = computed(() => {
 const close = () => {
   emit('close')
 }
+
+// Focus trap, Escape to close, focus restored to the opener
+const dialogEl = ref(null)
+useDialog({
+  isOpen: computed(() => props.isOpen && !!props.inventoryItem),
+  panel: dialogEl,
+  onClose: close
+})
 
 const getStockStatus = () => {
   if (!props.inventoryItem) return 'Unknown'

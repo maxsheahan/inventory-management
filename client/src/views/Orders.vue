@@ -160,11 +160,18 @@ export default {
       getCurrentFilters
     } = useFilters()
 
+    // Rapid filter changes can resolve out of order; only the latest request
+    // may write state or clear the loading flag.
+    let latestOrdersRequestId = 0
+
     const loadOrders = async () => {
+      const requestId = ++latestOrdersRequestId
       try {
         loading.value = true
+        error.value = null
         const filters = getCurrentFilters()
         const fetchedOrders = await api.getOrders(filters)
+        if (requestId !== latestOrdersRequestId) return
 
         // Sort orders by order_date (earliest first)
         orders.value = fetchedOrders.sort((a, b) => {
@@ -173,9 +180,10 @@ export default {
           return dateA - dateB
         })
       } catch (err) {
+        if (requestId !== latestOrdersRequestId) return
         error.value = 'Failed to load orders: ' + err.message
       } finally {
-        loading.value = false
+        if (requestId === latestOrdersRequestId) loading.value = false
       }
     }
 

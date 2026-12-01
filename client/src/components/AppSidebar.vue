@@ -115,9 +115,10 @@
 </template>
 
 <script>
-import { ref, computed, watch, nextTick, onMounted, onUnmounted } from 'vue'
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from '../composables/useI18n'
+import { useDialog } from '../composables/useDialog'
 import LanguageSwitcher from './LanguageSwitcher.vue'
 import ProfileMenu from './ProfileMenu.vue'
 
@@ -163,7 +164,6 @@ const NAV_GROUPS = [
 const DESKTOP_QUERY = '(min-width: 1280px)'
 const PHONE_QUERY = '(max-width: 767px)'
 const STORAGE_KEY = 'sidebar-collapsed'
-const FOCUSABLE = 'a[href], button:not([disabled]), select, input, [tabindex]:not([tabindex="-1"])'
 
 // Remember the user's expanded/collapsed choice for the full-width band only.
 // Storage can throw (private mode, blocked site data), so every access is guarded.
@@ -233,38 +233,28 @@ export default {
       drawerOpen.value = true
     }
 
+    // closeDrawer({ restoreFocus: false }) tells useDialog not to hand focus back
+    // to the menu button (used when a modal is about to take focus instead).
+    let restoreOnClose = true
     const closeDrawer = ({ restoreFocus = true } = {}) => {
       if (!drawerOpen.value) return
+      restoreOnClose = restoreFocus
       drawerOpen.value = false
-      if (restoreFocus) {
-        nextTick(() => menuButton.value?.focus())
-      }
-    }
-
-    const getFocusable = () => {
-      if (!panel.value) return []
-      return Array.from(panel.value.querySelectorAll(FOCUSABLE))
     }
 
     // Escape closes the drawer; Tab wraps inside it so focus cannot fall behind the backdrop
-    const onDocumentKeydown = (event) => {
-      if (event.key === 'Escape') {
-        closeDrawer()
-        return
-      }
-      if (event.key !== 'Tab') return
-      const focusable = getFocusable()
-      if (focusable.length === 0) return
-      const first = focusable[0]
-      const last = focusable[focusable.length - 1]
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault()
-        last.focus()
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault()
-        first.focus()
-      }
-    }
+    useDialog({
+      isOpen: drawerOpen,
+      panel,
+      onClose: () => closeDrawer(),
+      initialFocus: '.nav-item',
+      shouldRestoreFocus: () => {
+        const restore = restoreOnClose
+        restoreOnClose = true
+        return restore
+      },
+      restoreTarget: () => menuButton.value
+    })
 
     // Body scroll lock: remember the previous inline value so we restore, not overwrite
     let previousBodyOverflow = null
@@ -280,17 +270,8 @@ export default {
     }
 
     watch(drawerOpen, (open) => {
-      if (open) {
-        lockScroll()
-        document.addEventListener('keydown', onDocumentKeydown)
-        nextTick(() => {
-          const firstLink = panel.value?.querySelector('.nav-item')
-          firstLink?.focus()
-        })
-      } else {
-        unlockScroll()
-        document.removeEventListener('keydown', onDocumentKeydown)
-      }
+      if (open) lockScroll()
+      else unlockScroll()
     })
 
     // Navigating from inside the drawer closes it
@@ -325,7 +306,6 @@ export default {
     onUnmounted(() => {
       desktopMq.removeEventListener('change', onDesktopChange)
       phoneMq.removeEventListener('change', onPhoneChange)
-      document.removeEventListener('keydown', onDocumentKeydown)
       unlockScroll()
     })
 
