@@ -1,10 +1,25 @@
 <template>
   <div class="filters-bar">
     <div class="filters-container">
-      <div class="filters-grid">
+      <!-- Phones only: disclosure button with the number of active filters -->
+      <button
+        type="button"
+        class="filters-toggle"
+        aria-controls="filters-grid"
+        :aria-expanded="filtersOpen ? 'true' : 'false'"
+        @click="filtersOpen = !filtersOpen"
+      >
+        <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
+          <path d="M3.5 5.5h13M6 10h8M8.5 14.5h3" />
+        </svg>
+        <span>{{ t('filters.toggle') }}</span>
+        <span v-if="activeFilterCount > 0" class="filters-count">{{ activeFilterCount }}</span>
+      </button>
+
+      <div id="filters-grid" class="filters-grid" :class="{ 'is-open': filtersOpen }">
         <div class="filter-group">
-          <label>{{ t('filters.timePeriod') }}</label>
-          <select v-model="selectedPeriod" class="filter-select">
+          <label for="filter-timePeriod">{{ t('filters.timePeriod') }}</label>
+          <select id="filter-timePeriod" v-model="selectedPeriod" class="filter-select">
             <option value="all">{{ t('filters.allMonths') }}</option>
             <option value="2025-01">{{ t('months.january') }}</option>
             <option value="2025-02">{{ t('months.february') }}</option>
@@ -22,8 +37,8 @@
         </div>
 
         <div class="filter-group">
-          <label>{{ t('filters.location') }}</label>
-          <select v-model="selectedLocation" class="filter-select">
+          <label for="filter-location">{{ t('filters.location') }}</label>
+          <select id="filter-location" v-model="selectedLocation" class="filter-select">
             <option value="all">{{ t('filters.all') }}</option>
             <option value="San Francisco">{{ t('warehouses.sanFrancisco') }}</option>
             <option value="London">{{ t('warehouses.london') }}</option>
@@ -32,8 +47,8 @@
         </div>
 
         <div class="filter-group">
-          <label>{{ t('filters.category') }}</label>
-          <select v-model="selectedCategory" class="filter-select">
+          <label for="filter-category">{{ t('filters.category') }}</label>
+          <select id="filter-category" v-model="selectedCategory" class="filter-select">
             <option value="all">{{ t('filters.all') }}</option>
             <option value="circuit boards">{{ t('categories.circuitBoards') }}</option>
             <option value="sensors">{{ t('categories.sensors') }}</option>
@@ -44,8 +59,8 @@
         </div>
 
         <div class="filter-group">
-          <label>{{ t('filters.orderStatus') }}</label>
-          <select v-model="selectedStatus" class="filter-select">
+          <label for="filter-orderStatus">{{ t('filters.orderStatus') }}</label>
+          <select id="filter-orderStatus" v-model="selectedStatus" class="filter-select">
             <option value="all">{{ t('filters.all') }}</option>
             <option value="delivered">{{ t('status.delivered') }}</option>
             <option value="shipped">{{ t('status.shipped') }}</option>
@@ -56,12 +71,14 @@
       </div>
 
       <button
+        type="button"
         class="reset-filters-btn"
         @click="resetFilters"
         :disabled="!hasActiveFilters"
-        title="Reset all filters"
+        :title="t('filters.reset')"
+        :aria-label="t('filters.reset')"
       >
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
           <path fill-rule="evenodd" d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z" clip-rule="evenodd" />
         </svg>
       </button>
@@ -70,6 +87,7 @@
 </template>
 
 <script>
+import { ref, computed } from 'vue'
 import { useFilters } from '../composables/useFilters'
 import { useI18n } from '../composables/useI18n'
 
@@ -87,6 +105,15 @@ export default {
 
     const { t } = useI18n()
 
+    // Phone-only disclosure state; desktop always shows the selects
+    const filtersOpen = ref(false)
+
+    // Display only: how many of the four filters differ from 'all'
+    const activeFilterCount = computed(() => {
+      return [selectedPeriod, selectedLocation, selectedCategory, selectedStatus]
+        .filter(filter => filter.value !== 'all').length
+    })
+
     return {
       t,
       selectedPeriod,
@@ -94,101 +121,183 @@ export default {
       selectedCategory,
       selectedStatus,
       hasActiveFilters,
-      resetFilters
+      resetFilters,
+      filtersOpen,
+      activeFilterCount
     }
   }
 }
 </script>
 
 <style scoped>
+/* Sticky toolbar at the top of the content column */
 .filters-bar {
-  background: #f8fafc;
-  border-bottom: 1px solid #e2e8f0;
-  padding: 0.75rem 0;
   position: sticky;
-  top: 70px;
-  z-index: 90;
+  top: 0;
+  /* Just under the sidebar so its footer dropdowns always paint above the toolbar */
+  z-index: calc(var(--z-sidebar) - 1);
+  background: var(--color-surface);
+  border-bottom: var(--border);
 }
 
 .filters-container {
-  max-width: 1600px;
+  max-width: var(--content-max-width);
   margin: 0 auto;
-  padding: 0 2rem;
+  padding: var(--space-3) var(--page-padding-x);
   display: flex;
   align-items: center;
-  gap: 1rem;
+  gap: var(--space-4);
 }
 
 .filters-grid {
   display: flex;
   align-items: center;
-  gap: 1rem;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
   flex: 1;
+  min-width: 0;
 }
 
 .filter-group {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--space-2);
 }
 
 .filter-group label {
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: #64748b;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
   white-space: nowrap;
 }
 
 .filter-select {
-  padding: 0.4rem 0.75rem;
-  border: 1px solid #cbd5e1;
-  border-radius: 6px;
-  font-size: 0.813rem;
-  color: #0f172a;
-  background: white;
-  cursor: pointer;
-  transition: all 0.2s;
-  font-weight: 500;
+  height: var(--control-height-sm);
   min-width: 140px;
+  padding: 0 var(--space-2);
+  border: var(--border-width) solid var(--color-border-control);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+  transition: border-color var(--duration-fast) var(--ease-standard);
 }
 
 .filter-select:hover {
-  border-color: #94a3b8;
-}
-
-.filter-select:focus {
-  outline: none;
-  border-color: #3b82f6;
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+  border-color: var(--color-text-muted);
 }
 
 .reset-filters-btn {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 0.4rem;
-  background: white;
-  border: 1px solid #e2e8f0;
-  border-radius: 6px;
-  color: #64748b;
-  cursor: pointer;
-  transition: all 0.2s;
+  width: var(--control-height-sm);
+  height: var(--control-height-sm);
   flex-shrink: 0;
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border-control);
+  border-radius: var(--radius-md);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
 }
 
 .reset-filters-btn:hover:not(:disabled) {
-  background: #f8fafc;
-  border-color: #cbd5e1;
-  color: #0f172a;
+  background: var(--color-surface-hover);
+  color: var(--color-text);
 }
 
 .reset-filters-btn:disabled {
-  opacity: 0.3;
+  opacity: 0.5;
   cursor: not-allowed;
 }
 
 .reset-filters-btn svg {
   width: 18px;
   height: 18px;
+}
+
+.filters-toggle {
+  display: none;
+}
+
+/* Phones: filters collapse behind a disclosure button; selects stack full width */
+@media (max-width: 767px) {
+  .filters-bar {
+    top: var(--topbar-height);
+  }
+
+  .filters-container {
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--page-padding-x);
+  }
+
+  .filters-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    flex: 1;
+    min-width: 0;
+    min-height: var(--tap-target);
+    padding: 0 var(--space-3);
+    background: var(--color-surface);
+    border: var(--border-width) solid var(--color-border-control);
+    border-radius: var(--radius-md);
+    color: var(--color-text);
+    font-family: inherit;
+    font-size: var(--font-size-base);
+    font-weight: var(--font-weight-medium);
+    cursor: pointer;
+  }
+
+  .filters-count {
+    min-width: var(--space-5);
+    padding: 0 var(--space-2);
+    border-radius: var(--radius-full);
+    background: var(--color-accent);
+    color: var(--color-text-inverse);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-semibold);
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+  }
+
+  .reset-filters-btn {
+    width: var(--tap-target);
+    height: var(--tap-target);
+    order: 2;
+  }
+
+  .filters-grid {
+    display: none;
+    order: 3;
+    flex-basis: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-3);
+    padding-bottom: var(--space-2);
+  }
+
+  .filters-grid.is-open {
+    display: flex;
+  }
+
+  .filter-group {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-1);
+  }
+
+  .filter-select {
+    width: 100%;
+    min-width: 0;
+    height: var(--tap-target);
+    font-size: var(--font-size-md);
+  }
 }
 </style>
