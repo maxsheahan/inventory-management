@@ -1,0 +1,13 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>QA viewport</title>
+<style>html,body{margin:0;background:#e5e7eb}#f{display:block;border:0;background:#fff}</style></head>
+<body><iframe id="f"></iframe>
+<script>
+// QA-only harness (delete before commit): renders the app inside an exact-size iframe so media queries see the given CSS width.
+const q=new URLSearchParams(location.search);
+const f=document.getElementById('f');
+f.width=q.get('w')||320; f.height=q.get('h')||600;
+f.src=q.get('p')||'/';
+// Optional scale so a 1440 px layout fits a smaller screen; media queries inside still see the full width.
+const sc=parseFloat(q.get('s')||'1'); f.style.transform='scale('+sc+')'; f.style.transformOrigin='0 0';
+</script></body></html>
