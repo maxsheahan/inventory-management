@@ -483,10 +483,14 @@ def get_monthly_trends():
     return result
 
 # Registered last: copilot imports recommend_restock from this module at call time.
+from actions import router as actions_router  # noqa: E402
 from copilot import router as copilot_router  # noqa: E402
 
 app.include_router(copilot_router)
+app.include_router(actions_router)
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run(app, host="0.0.0.0", port=8001)
+    # Serve the "main" module, not this __main__ copy: actions.py and copilot.py
+    # import from "main", and two copies would mean two restock_orders lists.
+    uvicorn.run("main:app", host="0.0.0.0", port=8001)

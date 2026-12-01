@@ -119,6 +119,12 @@ export const api = {
     return response.data
   },
 
+  // Today's ranked action queue: { as_of, items: [{ id, kind, severity, value, data }] }
+  async getActions() {
+    const response = await axios.get(`${API_BASE_URL}/actions`)
+    return response.data
+  },
+
   // "Ask the floor" copilot. history is [{ role: 'user' | 'assistant', content }].
   // The server never places orders; a proposed_order in the reply is only a draft.
   async askCopilot(question, history = []) {
