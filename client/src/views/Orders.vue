@@ -43,7 +43,7 @@
                 <th>{{ t('orders.submittedOrders.table.orderNumber') }}</th>
                 <th>{{ t('orders.submittedOrders.table.submittedDate') }}</th>
                 <th>{{ t('orders.submittedOrders.table.items') }}</th>
-                <th>{{ t('orders.submittedOrders.table.total') }}</th>
+                <th class="num">{{ t('orders.submittedOrders.table.total') }}</th>
                 <th>{{ t('orders.submittedOrders.table.leadTime') }}</th>
                 <th>{{ t('orders.submittedOrders.table.expectedDelivery') }}</th>
                 <th>{{ t('orders.submittedOrders.table.status') }}</th>
@@ -66,7 +66,7 @@
                     </div>
                   </details>
                 </td>
-                <td><strong>{{ formatCurrency(order.total_cost, currentCurrency) }}</strong></td>
+                <td class="num"><strong>{{ formatCurrency(order.total_cost, currentCurrency) }}</strong></td>
                 <td>{{ t('orders.submittedOrders.leadTime', { count: order.lead_time_days }) }}</td>
                 <td>{{ formatDate(order.expected_delivery) }}</td>
                 <td>
@@ -253,72 +253,86 @@ export default {
 </script>
 
 <style scoped>
-/* Fixed table layout to prevent column shifting */
+/*
+ * Presentation only. Values come from src/styles/tokens.css. Stat cards,
+ * cards, tables, badges, loading and error styles are global (App.vue).
+ */
+
+/* Fixed table layout to prevent column shifting. The column widths below
+   are layout widths (they sum to the table's minimum width), not spacing,
+   so they stay as px. The table scrolls inside .table-container when the
+   card is narrower than that sum. */
 .orders-table {
   table-layout: fixed;
   width: 100%;
 }
 
-/* Column widths */
-.col-order-number {
-  width: 130px;
-}
+.col-order-number { width: 130px; }
+.col-customer { width: 180px; }
+.col-items { width: 200px; }
+.col-status { width: 130px; }
+.col-date { width: 140px; }
+.col-value { width: 120px; }
 
 .col-customer {
-  width: 180px;
-}
-
-.col-items {
-  width: 200px;
-}
-
-.col-status {
-  width: 130px;
+  overflow-wrap: anywhere;
 }
 
 .col-date {
-  width: 140px;
+  font-variant-numeric: tabular-nums;
 }
 
-.col-value {
-  width: 120px;
+.col-value,
+.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
-.empty-state {
-  text-align: center;
-  padding: 1.5rem 1rem;
-  color: #64748b;
-  font-size: 0.938rem;
-}
-
+/* Minimum width before the submitted-orders table scrolls in its card. */
 .restock-orders-table {
   min-width: 760px;
 }
 
-/* Items details styling */
+.empty-state {
+  text-align: center;
+  padding: var(--space-8) var(--space-4);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-base);
+}
+
+/* Item expanders */
 .items-details {
   position: relative;
 }
 
 .items-summary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
   cursor: pointer;
-  color: #3b82f6;
-  font-weight: 500;
+  color: var(--color-accent-text);
+  font-weight: var(--font-weight-medium);
   list-style: none;
   user-select: none;
-  display: inline-block;
+  border-radius: var(--radius-sm);
 }
 
 .items-summary::-webkit-details-marker {
   display: none;
 }
 
+/* CSS chevron instead of the old U+25B6 glyph, which iOS renders as a
+   color emoji. Rotates 90 degrees when open, as before. */
 .items-summary::before {
-  content: '▶';
-  display: inline-block;
-  margin-right: 0.375rem;
-  font-size: 0.75rem;
-  transition: transform 0.2s;
+  content: '';
+  flex-shrink: 0;
+  width: 0;
+  height: 0;
+  border-top: var(--space-1) solid transparent;
+  border-bottom: var(--space-1) solid transparent;
+  border-left: calc(var(--space-1) * 1.5) solid currentColor;
+  transition: transform var(--duration-base) var(--ease-standard);
 }
 
 .items-details[open] .items-summary::before {
@@ -326,32 +340,40 @@ export default {
 }
 
 .items-summary:hover {
-  color: #2563eb;
+  color: var(--color-accent-hover);
   text-decoration: underline;
 }
 
-/* Dropdown container */
+.items-summary:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+/* Dropdown panel: an overlay, so it is the one place a shadow is allowed. */
 .items-dropdown {
   position: absolute;
   top: 100%;
   left: 0;
-  margin-top: 0.5rem;
-  background: white;
-  border: 1px solid #e2e8f0;
-  border-radius: 8px;
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-  padding: 0.75rem;
-  z-index: 10;
-  min-width: 300px;
-  max-width: 400px;
+  /* Only needs to sit above the following table rows. */
+  z-index: 1;
+  margin-top: var(--space-2);
+  background: var(--color-surface);
+  border: var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-overlay);
+  padding: var(--space-2);
+  /* Capped by the viewport so the panel never forces a 320 px page wider. */
+  min-width: min(300px, 80vw);
+  max-width: min(400px, 90vw);
 }
 
 .item-entry {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
-  padding: 0.5rem;
-  border-bottom: 1px solid #f1f5f9;
+  gap: var(--space-1);
+  padding: var(--space-2);
+  border-bottom: var(--border);
+  white-space: normal;
 }
 
 .item-entry:last-child {
@@ -359,13 +381,27 @@ export default {
 }
 
 .item-name {
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: #0f172a;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text);
+  overflow-wrap: anywhere;
 }
 
 .item-meta {
-  font-size: 0.813rem;
-  color: #64748b;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 767px) {
+  /* One status per row at phone width. */
+  .stats-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Tap target for the expander toggle. */
+  .items-summary {
+    min-height: var(--tap-target);
+  }
 }
 </style>
