@@ -6,6 +6,7 @@ export default {
     orders: '注文',
     finance: '財務',
     demandForecast: '需要予測',
+    restocking: '補充発注',
     companyName: '触媒コンポーネンツ',
     subtitle: '在庫管理システム'
   },
@@ -112,6 +113,24 @@ export default {
     onTimeDelivery: '定時配達',
     itemsCount: '{count}件',
     quantity: '数量',
+    submittedOrders: {
+      title: '発注済みの補充注文',
+      empty: '送信済みの補充発注はまだありません。',
+      loadError: '発注済みの補充注文を読み込めませんでした。',
+      leadTime: '{count}日',
+      table: {
+        orderNumber: '注文番号',
+        submittedDate: '発注日',
+        items: '品目',
+        total: '合計',
+        leadTime: 'リードタイム',
+        expectedDelivery: '納品予定日',
+        status: 'ステータス'
+      },
+      status: {
+        submitted: '発注済み'
+      }
+    },
     table: {
       orderNumber: '注文番号',
       orderId: '注文ID',
@@ -207,6 +226,36 @@ export default {
     inStock: '在庫あり',
     lowStock: '在庫僅少',
     adequate: '適量'
+  },
+
+  // 補充発注
+  restocking: {
+    title: '補充発注',
+    description: '予算を選ぶと発注すべき品目が表示されます。内容を確認して発注してください。',
+    filtersNote: 'このページにはグローバルフィルターは適用されません。',
+    budget: '予算',
+    budgetHint: 'スライダーを動かして予算を調整します。',
+    totalCost: '合計コスト',
+    remainingBudget: '残りの予算',
+    itemCount: '発注品目数',
+    longestLeadTime: '最長リードタイム',
+    days: '{count}日',
+    recommendedItems: '推奨品目',
+    loadError: '推奨内容の読み込みに失敗しました: {message}',
+    empty: 'この予算では推奨品目を発注できません。予算を増やしてください。',
+    placeOrder: '発注する',
+    placingOrder: '発注中...',
+    orderSuccess: '注文 {orderNumber} を送信しました。リードタイム: {leadTime}日',
+    viewOrder: '注文ページで確認',
+    table: {
+      sku: 'SKU',
+      item: '品目',
+      trend: 'トレンド',
+      quantity: '数量',
+      unitCost: '単価',
+      lineTotal: '小計',
+      leadTime: 'リードタイム（日）'
+    }
   },
 
   // Trends
