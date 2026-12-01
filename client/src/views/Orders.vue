@@ -11,19 +11,19 @@
       <div class="stats-grid">
         <div class="stat-card success">
           <div class="stat-label">{{ t('status.delivered') }}</div>
-          <div class="stat-value">{{ getOrdersByStatus('Delivered').length }}</div>
+          <div class="stat-value">{{ orderCountsByStatus.Delivered }}</div>
         </div>
         <div class="stat-card info">
           <div class="stat-label">{{ t('status.shipped') }}</div>
-          <div class="stat-value">{{ getOrdersByStatus('Shipped').length }}</div>
+          <div class="stat-value">{{ orderCountsByStatus.Shipped }}</div>
         </div>
         <div class="stat-card warning">
           <div class="stat-label">{{ t('status.processing') }}</div>
-          <div class="stat-value">{{ getOrdersByStatus('Processing').length }}</div>
+          <div class="stat-value">{{ orderCountsByStatus.Processing }}</div>
         </div>
         <div class="stat-card danger">
           <div class="stat-label">{{ t('status.backordered') }}</div>
-          <div class="stat-value">{{ getOrdersByStatus('Backordered').length }}</div>
+          <div class="stat-value">{{ orderCountsByStatus.Backordered }}</div>
         </div>
       </div>
 
@@ -192,9 +192,14 @@ export default {
       loadOrders()
     })
 
-    const getOrdersByStatus = (status) => {
-      return orders.value.filter(order => order.status === status)
-    }
+    // Count once per data change instead of re-filtering on every render.
+    const orderCountsByStatus = computed(() => {
+      const counts = { Delivered: 0, Shipped: 0, Processing: 0, Backordered: 0 }
+      for (const order of orders.value) {
+        if (order.status in counts) counts[order.status]++
+      }
+      return counts
+    })
 
     const getOrderStatusClass = (status) => {
       const statusMap = {
@@ -243,7 +248,7 @@ export default {
       loading,
       error,
       orders,
-      getOrdersByStatus,
+      orderCountsByStatus,
       getOrderStatusClass,
       formatDate,
       currencySymbol,

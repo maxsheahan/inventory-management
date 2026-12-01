@@ -1,5 +1,6 @@
 import itertools
 import math
+import os
 import threading
 from datetime import date, timedelta
 
@@ -26,10 +27,11 @@ def _json_safe(value):
 
 @app.exception_handler(RequestValidationError)
 async def validation_exception_handler(request: Request, exc: RequestValidationError):
-    """Same 422 body as FastAPI's default handler. The default echoes the bad
-    input back, and a rejected NaN or infinity would crash JSON encoding and
-    surface as a 500, so non-finite floats are stringified first."""
-    return JSONResponse(status_code=422, content={"detail": _json_safe(jsonable_encoder(exc.errors()))})
+    """FastAPI's default 422 body minus the "input" field. The default echoes
+    the caller's bad input back (a reflection sink), and a rejected NaN or
+    infinity in it would crash JSON encoding and surface as a 500."""
+    errors = [{k: v for k, v in err.items() if k != "input"} for err in exc.errors()]
+    return JSONResponse(status_code=422, content={"detail": _json_safe(jsonable_encoder(errors))})
 
 # Quarter mapping for date filtering
 QUARTER_MAP = {
@@ -72,12 +74,18 @@ def apply_filters(items: list, warehouse: Optional[str] = None, category: Option
     return filtered
 
 # CORS middleware
+# Only the app's own front end may read responses cross-origin. The API has no
+# auth, so "*" let any website a user visited read the data and submit orders.
+# Override with a comma-separated CORS_ORIGINS (e.g. for a QA port).
+DEFAULT_CORS_ORIGINS = "http://localhost:3000,http://127.0.0.1:3000"
+CORS_ORIGINS = [o.strip() for o in os.environ.get("CORS_ORIGINS", DEFAULT_CORS_ORIGINS).split(",") if o.strip()]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_origins=CORS_ORIGINS,
+    allow_credentials=False,  # no cookies or sessions exist, so none are needed
+    allow_methods=["GET", "POST", "PATCH", "DELETE"],
+    allow_headers=["Content-Type"],
 )
 
 # Data models
@@ -357,12 +365,12 @@ def create_restock_order(request: RestockOrderRequest):
     for item in request.items:
         forecast = forecasts_by_sku.get(item.sku)
         if forecast is None:
-            raise HTTPException(status_code=400, detail=f"Unknown SKU: {item.sku}")
+            raise HTTPException(status_code=400, detail="Order contains an unknown SKU")
         if item.sku in seen:
-            raise HTTPException(status_code=400, detail=f"Duplicate SKU: {item.sku}")
+            raise HTTPException(status_code=400, detail="Order lists the same SKU more than once")
         seen.add(item.sku)
         if item.quantity <= 0:
-            raise HTTPException(status_code=400, detail=f"Quantity must be positive for {item.sku}")
+            raise HTTPException(status_code=400, detail="Every quantity must be positive")
         lines.append(_restock_line(forecast, item.quantity))
 
     total = round(sum(line["line_total"] for line in lines), 2)

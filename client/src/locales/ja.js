@@ -178,12 +178,14 @@ export default {
     margin: 'マージン',
     perOrderRevenue: '注文あたりの収益',
     revenueVsCosts: {
+      barLabel: '{month}: 収益 {revenue}、コスト {costs}',
       title: '月別収益対コスト',
       revenue: '収益',
       costs: '総コスト'
     },
     monthlyCostFlow: {
       viewDetails: '{month}のコスト内訳を表示',
+      barLabel: '{month}: 調達 {procurement}、運営 {operational}、人件費 {labor}、間接費 {overhead}',
       title: '月別コストフロー',
       procurement: '調達',
       operational: '運営',
@@ -245,7 +247,8 @@ export default {
       fulfillmentRate: '出荷達成率'
     },
     trend: {
-      title: '月次売上トレンド'
+      title: '月次売上トレンド',
+      barLabel: '{month}: 売上 {revenue}'
     },
     mom: {
       title: '前月比分析',
@@ -283,6 +286,8 @@ export default {
     backordered: 'バックオーダー',
     inStock: '在庫あり',
     lowStock: '在庫僅少',
+    outOfStock: '在庫切れ',
+    unknown: '不明',
     adequate: '適量'
   },
 
@@ -424,6 +429,55 @@ export default {
     english: 'English',
     japanese: '日本語',
     selectLanguage: '言語を選択'
+  },
+
+  // 詳細モーダル
+  modals: {
+    sku: 'SKU: {sku}',
+    units: '{count}個',
+    days: '{count}日',
+    backlog: {
+      title: '在庫不足の詳細',
+      priority: '優先度: {priority}',
+      shortageAmount: '不足数量',
+      daysDelayed: '遅延日数',
+      orderId: '注文ID',
+      itemSku: '商品SKU',
+      quantityNeeded: '必要数量',
+      quantityAvailable: '利用可能数量',
+      expectedDate: '納品予定日',
+      status: 'ステータス'
+    },
+    cost: {
+      title: '{month}のコスト内訳',
+      totalCosts: '総コスト',
+      percentOfTotal: '全体の{percent}%'
+    },
+    inventory: {
+      title: '在庫アイテムの詳細',
+      quantityOnHand: '手持ち数量',
+      stockLevel: '在庫レベル',
+      vsReorderPoint: '発注点との比較',
+      category: 'カテゴリー',
+      location: '所在地',
+      reorderPoint: '発注点',
+      unitsRemaining: '残数量',
+      unitCost: '単価',
+      totalValue: '合計金額',
+      warehouse: '倉庫',
+      status: 'ステータス'
+    },
+    product: {
+      title: '商品の詳細',
+      category: 'カテゴリー',
+      warehouse: '倉庫',
+      unitsOrdered: '注文数量',
+      totalRevenue: '総売上',
+      currentStock: '現在の在庫',
+      reorderPoint: '発注点',
+      firstOrderDate: '初回注文日',
+      stockStatus: '在庫状況'
+    }
   },
 
   // Common

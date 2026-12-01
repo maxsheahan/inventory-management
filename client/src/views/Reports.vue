@@ -53,6 +53,8 @@
               <div class="bar-container">
                 <div
                   class="bar"
+                  role="img"
+                  :aria-label="t('reports.trend.barLabel', { month: formatMonth(month.month), revenue: money(month.revenue) })"
                   :style="{ height: getBarHeight(month.revenue) + 'px' }"
                   :title="money(month.revenue)"
                 ></div>

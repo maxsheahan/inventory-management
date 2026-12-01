@@ -55,7 +55,16 @@
             </div>
             <div class="chart-area">
               <div v-for="month in monthlyRevenue" :key="month.month" class="bar-group-revenue">
-                <div class="revenue-bars">
+                <!-- Values are otherwise only in hover titles; give screen readers the numbers -->
+                <div
+                  class="revenue-bars"
+                  role="img"
+                  :aria-label="t('finance.revenueVsCosts.barLabel', {
+                    month: translateMonth(month.month),
+                    revenue: currencySymbol + month.revenue.toLocaleString(),
+                    costs: currencySymbol + month.costs.toLocaleString()
+                  })"
+                >
                   <div class="revenue-bar" :style="{ height: getRevenueBarHeight(month.revenue) + '%' }" :title="`Revenue: ${currencySymbol}${month.revenue.toLocaleString()}`"></div>
                   <div class="cost-bar" :style="{ height: getRevenueBarHeight(month.costs) + '%' }" :title="`Costs: ${currencySymbol}${month.costs.toLocaleString()}`"></div>
                 </div>
@@ -89,7 +98,18 @@
             </div>
             <div class="chart-area">
               <div v-for="month in monthlySpending" :key="month.month" class="bar-group">
-                <div class="stacked-bar" @click="showCostDetail(month)">
+                <div
+                  class="stacked-bar"
+                  role="img"
+                  :aria-label="t('finance.monthlyCostFlow.barLabel', {
+                    month: translateMonth(month.month),
+                    procurement: currencySymbol + month.procurement.toLocaleString(),
+                    operational: currencySymbol + month.operational.toLocaleString(),
+                    labor: currencySymbol + month.labor.toLocaleString(),
+                    overhead: currencySymbol + month.overhead.toLocaleString()
+                  })"
+                  @click="showCostDetail(month)"
+                >
                   <div class="bar-segment procurement" :style="{ height: getBarHeight(month.procurement) + '%' }" :title="`Procurement: ${currencySymbol}${month.procurement.toLocaleString()}`"></div>
                   <div class="bar-segment operational" :style="{ height: getBarHeight(month.operational) + '%' }" :title="`Operational: ${currencySymbol}${month.operational.toLocaleString()}`"></div>
                   <div class="bar-segment labor" :style="{ height: getBarHeight(month.labor) + '%' }" :title="`Labor: ${currencySymbol}${month.labor.toLocaleString()}`"></div>

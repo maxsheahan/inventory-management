@@ -178,12 +178,14 @@ export default {
     margin: 'margin',
     perOrderRevenue: 'Per order revenue',
     revenueVsCosts: {
+      barLabel: '{month}: revenue {revenue}, costs {costs}',
       title: 'Monthly Revenue vs Costs',
       revenue: 'Revenue',
       costs: 'Total Costs'
     },
     monthlyCostFlow: {
       viewDetails: 'View cost breakdown for {month}',
+      barLabel: '{month}: procurement {procurement}, operational {operational}, labor {labor}, overhead {overhead}',
       title: 'Monthly Cost Flow',
       procurement: 'Procurement',
       operational: 'Operational',
@@ -245,7 +247,8 @@ export default {
       fulfillmentRate: 'Fulfillment Rate'
     },
     trend: {
-      title: 'Monthly Revenue Trend'
+      title: 'Monthly Revenue Trend',
+      barLabel: '{month}: revenue {revenue}'
     },
     mom: {
       title: 'Month-over-Month Analysis',
@@ -283,6 +286,8 @@ export default {
     backordered: 'Backordered',
     inStock: 'In Stock',
     lowStock: 'Low Stock',
+    outOfStock: 'Out of Stock',
+    unknown: 'Unknown',
     adequate: 'Adequate'
   },
 
@@ -424,6 +429,55 @@ export default {
     english: 'English',
     japanese: 'Japanese',
     selectLanguage: 'Select Language'
+  },
+
+  // Detail modals
+  modals: {
+    sku: 'SKU: {sku}',
+    units: '{count} units',
+    days: '{count} days',
+    backlog: {
+      title: 'Inventory Shortage Details',
+      priority: '{priority} Priority',
+      shortageAmount: 'Shortage Amount',
+      daysDelayed: 'Days Delayed',
+      orderId: 'Order ID',
+      itemSku: 'Item SKU',
+      quantityNeeded: 'Quantity Needed',
+      quantityAvailable: 'Quantity Available',
+      expectedDate: 'Expected Date',
+      status: 'Status'
+    },
+    cost: {
+      title: '{month} Cost Breakdown',
+      totalCosts: 'Total Costs',
+      percentOfTotal: '{percent}% of total'
+    },
+    inventory: {
+      title: 'Inventory Item Details',
+      quantityOnHand: 'Quantity on Hand',
+      stockLevel: 'Stock Level',
+      vsReorderPoint: 'vs. reorder point',
+      category: 'Category',
+      location: 'Location',
+      reorderPoint: 'Reorder Point',
+      unitsRemaining: 'Units Remaining',
+      unitCost: 'Unit Cost',
+      totalValue: 'Total Value',
+      warehouse: 'Warehouse',
+      status: 'Status'
+    },
+    product: {
+      title: 'Product Details',
+      category: 'Category',
+      warehouse: 'Warehouse',
+      unitsOrdered: 'Units Ordered',
+      totalRevenue: 'Total Revenue',
+      currentStock: 'Current Stock',
+      reorderPoint: 'Reorder Point',
+      firstOrderDate: 'First Order Date',
+      stockStatus: 'Stock Status'
+    }
   },
 
   // Common
