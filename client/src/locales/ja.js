@@ -22,6 +22,58 @@ export default {
     mainNav: 'メインナビゲーション'
   },
 
+  // 「現場に聞く」アシスタントパネル
+  copilot: {
+    trigger: '現場に聞く',
+    title: '現場に聞く',
+    close: 'アシスタントを閉じる',
+    intro: '在庫、注文、バックログ、支出について自然な言葉で質問できます。回答はこのアプリの最新データに基づきます。',
+    suggestionsLabel: '質問の例',
+    suggestions: {
+      belowReorder: '発注点を下回っている品目はどれですか？',
+      backorders: '他の倉庫で対応できる入荷待ちの注文はどれですか？',
+      q3Spend: '第3四半期の調達支出はいくらでしたか？',
+      restockDraft: '需要が増加している品目について、10,000ドル以内で補充発注の下書きを作成してください'
+    },
+    you: 'あなた',
+    assistant: 'アシスタント',
+    thinking: '在庫と注文を確認しています...',
+    lookedAt: '参照したデータ：{sources}',
+    tools: {
+      search_inventory: '在庫',
+      search_orders: '注文',
+      get_backlog: 'バックログ',
+      get_demand_forecasts: '需要予測',
+      get_spending_overview: '支出',
+      find_transfer_options: '他倉庫の在庫',
+      recommend_restock: '補充計画',
+      propose_restock_order: '補充発注の下書き'
+    },
+    inputLabel: '質問',
+    placeholder: '現場について質問してください...',
+    inputHint: 'Enterで送信、Shift+Enterで改行',
+    send: '送信',
+    charCount: '{count} / {max}',
+    retry: '再試行',
+    errorNetwork: 'サーバーに接続できません。バックエンドが起動しているか確認してください。',
+    errorGeneric: '質問への回答中にエラーが発生しました。',
+    order: {
+      badge: '作成前に確認してください',
+      note: 'この注文はアシスタントが下書きしたものです。「注文を作成」をクリックするまで発注されません。',
+      sku: 'SKU',
+      item: '品目',
+      qty: '数量',
+      lineTotal: '小計',
+      total: '合計',
+      reason: '理由',
+      create: '注文を作成',
+      creating: '作成中...',
+      created: '注文 {number} を作成しました',
+      viewOrders: '注文一覧で見る',
+      error: '注文を作成できませんでした。'
+    }
+  },
+
   // Dashboard
   dashboard: {
     title: '概要',

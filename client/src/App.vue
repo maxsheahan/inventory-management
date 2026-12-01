@@ -16,6 +16,8 @@
       @close="showProfileDetails = false"
     />
 
+    <CopilotPanel />
+
     <TasksModal
       :is-open="showTasks"
       :tasks="tasks"
@@ -28,7 +30,7 @@
 </template>
 
 <script>
-import { ref, onMounted, computed } from 'vue'
+import { ref, onMounted, onUnmounted, computed } from 'vue'
 import { api } from './api'
 import { useAuth } from './composables/useAuth'
 import { useI18n } from './composables/useI18n'
@@ -36,6 +38,8 @@ import FilterBar from './components/FilterBar.vue'
 import AppSidebar from './components/AppSidebar.vue'
 import ProfileDetailsModal from './components/ProfileDetailsModal.vue'
 import TasksModal from './components/TasksModal.vue'
+import CopilotPanel from './components/CopilotPanel.vue'
+import { useCopilot } from './composables/useCopilot'
 // Design tokens: imported once here so every view and component can use var(--token)
 import './styles/tokens.css'
 
@@ -45,7 +49,8 @@ export default {
     AppSidebar,
     FilterBar,
     ProfileDetailsModal,
-    TasksModal
+    TasksModal,
+    CopilotPanel
   },
   setup() {
     const { currentUser } = useAuth()
@@ -119,7 +124,20 @@ export default {
       }
     }
 
-    onMounted(loadTasks)
+    // Global Cmd-K / Ctrl-K toggles the copilot from anywhere in the app
+    const { toggle: toggleCopilot } = useCopilot()
+    const onGlobalKeydown = (event) => {
+      if ((event.metaKey || event.ctrlKey) && !event.altKey && !event.shiftKey && event.key.toLowerCase() === 'k') {
+        event.preventDefault()
+        toggleCopilot()
+      }
+    }
+
+    onMounted(() => {
+      loadTasks()
+      document.addEventListener('keydown', onGlobalKeydown)
+    })
+    onUnmounted(() => document.removeEventListener('keydown', onGlobalKeydown))
 
     return {
       t,

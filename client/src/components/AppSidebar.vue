@@ -87,6 +87,25 @@
       </nav>
 
       <div class="sidebar-footer">
+        <!-- Opens the "Ask the floor" copilot; same styling as nav items -->
+        <button
+          ref="copilotButton"
+          type="button"
+          class="nav-item copilot-trigger"
+          aria-haspopup="dialog"
+          :aria-expanded="copilotOpen ? 'true' : 'false'"
+          :aria-keyshortcuts="shortcutAria"
+          :title="isCollapsed ? `${t('copilot.trigger')} (${shortcutLabel})` : undefined"
+          @click="openCopilot"
+        >
+          <svg class="nav-icon" viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path :d="copilotIcon" />
+          </svg>
+          <span class="nav-label" :class="{ 'visually-hidden': isCollapsed }">
+            {{ t('copilot.trigger') }}
+          </span>
+          <kbd v-if="!isCollapsed && !isPhone" class="shortcut-hint" aria-hidden="true">{{ shortcutLabel }}</kbd>
+        </button>
         <button
           v-if="!isPhone"
           type="button"
@@ -120,6 +139,7 @@ import { useRoute } from 'vue-router'
 import { useI18n } from '../composables/useI18n'
 import LanguageSwitcher from './LanguageSwitcher.vue'
 import ProfileMenu from './ProfileMenu.vue'
+import { useCopilot } from '../composables/useCopilot'
 
 // Icon paths for a 20x20 viewBox, stroked with currentColor
 const ICONS = {
@@ -129,8 +149,13 @@ const ICONS = {
   restocking: 'M15.5 8.5A6 6 0 0 0 4.8 6.5M4.5 3.5v3h3M4.5 11.5a6 6 0 0 0 10.7 2M15.5 16.5v-3h-3',
   demand: 'M3 15l4.5-4.5 3 3L17 6.5M12.5 6.5H17V11',
   finance: 'M3.5 6.5h13v10h-13zM3.5 6.5l9-3v3M13 11.5h1.5',
-  reports: 'M4 16.5v-6M8 16.5v-12M12 16.5v-8M16 16.5v-4'
+  reports: 'M4 16.5v-6M8 16.5v-12M12 16.5v-8M16 16.5v-4',
+  // Speech bubble with three dots: the copilot
+  copilot: 'M4.5 4h11a1.5 1.5 0 0 1 1.5 1.5v7a1.5 1.5 0 0 1-1.5 1.5H9l-3.5 3v-3h-1A1.5 1.5 0 0 1 3 12.5v-7A1.5 1.5 0 0 1 4.5 4zM7 9h.01M10 9h.01M13 9h.01'
 }
+
+// Apple platforms show the Command key; everyone else gets Ctrl
+const IS_APPLE = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)
 
 // Single source for the nav. Routes and label keys match the old top nav exactly.
 // "Reports" has no i18n key in the locale files, so it stays a literal label.
@@ -202,6 +227,8 @@ export default {
     const drawerOpen = ref(false)
 
     const menuButton = ref(null)
+    const copilotButton = ref(null)
+    const { isOpen: copilotOpen, open: openCopilotPanel } = useCopilot()
     const panel = ref(null)
 
     const mode = computed(() => {
@@ -304,6 +331,17 @@ export default {
       emit(eventName)
     }
 
+    // On phones the trigger sits inside the drawer, which closes first; focus
+    // then returns to the menu button, the last visible control.
+    const openCopilot = () => {
+      if (isPhone.value) {
+        closeDrawer({ restoreFocus: false })
+        openCopilotPanel(menuButton.value)
+      } else {
+        openCopilotPanel(copilotButton.value)
+      }
+    }
+
     const onDesktopChange = (event) => {
       isDesktop.value = event.matches
       // Entering the middle band from above always starts as an icon rail
@@ -338,6 +376,12 @@ export default {
       isDrawerDialog,
       drawerOpen,
       menuButton,
+      copilotButton,
+      copilotOpen,
+      copilotIcon: ICONS.copilot,
+      shortcutLabel: IS_APPLE ? '\u2318K' : 'Ctrl K',
+      shortcutAria: IS_APPLE ? 'Meta+K' : 'Control+K',
+      openCopilot,
       panel,
       isActive,
       itemLabel,
@@ -531,6 +575,16 @@ export default {
   padding: var(--space-3);
   border-top: var(--border);
   flex-shrink: 0;
+}
+
+.shortcut-hint {
+  flex-shrink: 0;
+  padding: 0 var(--space-1);
+  border: var(--border);
+  border-radius: var(--radius-sm);
+  font-family: inherit;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
 }
 
 .collapse-icon {

@@ -482,6 +482,11 @@ def get_monthly_trends():
     result.sort(key=lambda x: x['month'])
     return result
 
+# Registered last: copilot imports recommend_restock from this module at call time.
+from copilot import router as copilot_router  # noqa: E402
+
+app.include_router(copilot_router)
+
 if __name__ == "__main__":
     import uvicorn
     uvicorn.run(app, host="0.0.0.0", port=8001)
