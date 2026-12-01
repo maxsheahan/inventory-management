@@ -68,7 +68,8 @@ export default {
       daysDelayed: 'Days Delayed',
       priority: 'Priority',
       unitsShort: 'units short',
-      days: 'days'
+      days: 'days',
+      viewDetails: 'View shortage details for order {orderId} ({sku})'
     },
     topProducts: {
       title: 'Top Products by Revenue',
@@ -81,7 +82,8 @@ export default {
       unitsOrdered: 'Units Ordered',
       firstOrder: 'First Order',
       inStock: 'In Stock',
-      lowStock: 'Low Stock'
+      lowStock: 'Low Stock',
+      viewDetails: 'View details for {name}'
     }
   },
 
@@ -92,6 +94,9 @@ export default {
     stockLevels: 'Stock Levels',
     skus: 'SKUs',
     searchPlaceholder: 'Search by item name...',
+    searchLabel: 'Search inventory by item name',
+    viewDetails: 'View details for {sku}, {name}',
+    empty: 'No inventory items match the current filters or search.',
     clearSearch: 'Clear search',
     totalItems: 'Total Items',
     totalValue: 'Total Value',
@@ -178,6 +183,7 @@ export default {
       costs: 'Total Costs'
     },
     monthlyCostFlow: {
+      viewDetails: 'View cost breakdown for {month}',
       title: 'Monthly Cost Flow',
       procurement: 'Procurement',
       operational: 'Operational',
@@ -194,7 +200,8 @@ export default {
       description: 'Description',
       vendor: 'Vendor',
       date: 'Date',
-      amount: 'Amount'
+      amount: 'Amount',
+      viewDetails: 'View details for transaction {id}: {description}'
     }
   },
 
@@ -298,6 +305,7 @@ export default {
     placingOrder: 'Placing order...',
     orderSuccess: 'Order {orderNumber} submitted. Lead time: {leadTime} days.',
     viewOrder: 'View in Orders',
+    orderInvalid: 'The order could not be placed because the request was not valid. Reload the recommendations and try again.',
     table: {
       sku: 'SKU',
       item: 'Item',
@@ -401,7 +409,14 @@ export default {
     priority: 'Priority',
     dueDate: 'Due Date',
     addTask: 'Add Task',
-    noTasks: 'No tasks yet. Add your first task above!'
+    noTasks: 'No tasks yet. Add your first task above!',
+    deleteTask: 'Delete task: {title}',
+    errors: {
+      load: 'Could not load your tasks. Please try again later.',
+      add: 'Could not add the task. Please try again.',
+      delete: 'Could not delete the task. Please try again.',
+      toggle: 'Could not update the task. Please try again.'
+    }
   },
 
   // Language

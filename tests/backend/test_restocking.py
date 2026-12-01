@@ -34,6 +34,11 @@ class TestRestockRecommendationErrors:
         response = client.get(f"/api/restock/recommendations?budget={budget}")
         assert response.status_code == 422
 
+    def test_huge_budget_returns_422_not_500(self, client):
+        # 1e307 * 100 overflows to inf inside the cents conversion.
+        response = client.get("/api/restock/recommendations?budget=1e307")
+        assert response.status_code == 422
+
     def test_non_numeric_budget_returns_422(self, client):
         response = client.get("/api/restock/recommendations?budget=abc")
         assert response.status_code == 422
@@ -153,6 +158,21 @@ class TestRestockOrderErrors:
             "budget": 100, "items": [{"sku": "GSK-203", "quantity": 100}]})
         assert client.get("/api/restock-orders").json() == []
 
+    def test_huge_order_budget_returns_422(self, client):
+        response = client.post("/api/restock-orders", json={
+            "budget": 1e307, "items": [{"sku": "GSK-203", "quantity": 1}]})
+        assert response.status_code == 422
+
+    def test_huge_quantity_returns_422(self, client):
+        response = client.post("/api/restock-orders", json={
+            "budget": 1000, "items": [{"sku": "GSK-203", "quantity": 10**12}]})
+        assert response.status_code == 422
+
+    def test_too_many_lines_returns_422(self, client):
+        items = [{"sku": f"SKU-{i}", "quantity": 1} for i in range(main.MAX_ORDER_LINES + 1)]
+        response = client.post("/api/restock-orders", json={"budget": 1000, "items": items})
+        assert response.status_code == 422
+
 
 class TestRestockOrders:
     """Test suite for submitting and listing restock orders."""
@@ -201,3 +221,16 @@ class TestDemandForecastFields:
         for forecast in client.get("/api/demand").json():
             assert forecast["unit_cost"] > 0
             assert forecast["lead_time_days"] > 0
+
+
+class TestRestockOrderStoreCap:
+    """The in-memory order store keeps only the newest orders."""
+
+    def test_store_never_exceeds_cap(self, client, monkeypatch):
+        monkeypatch.setattr(main, "MAX_STORED_RESTOCK_ORDERS", 3)
+        for _ in range(5):
+            client.post("/api/restock-orders", json={
+                "budget": 1000, "items": [{"sku": "GSK-203", "quantity": 1}]})
+        orders = client.get("/api/restock-orders").json()
+        assert len(orders) == 3
+        assert orders[0]["order_number"] == "RST-0005"

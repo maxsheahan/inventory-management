@@ -163,13 +163,22 @@ class RestockRecommendation(BaseModel):
     remaining_budget: float
     max_useful_budget: float
 
+# Upper bounds on caller input. Without them a budget like 1e307 overflows the
+# integer-cents conversion (HTTP 500), and the unauthenticated POST can grow the
+# in-memory order store without limit.
+MAX_BUDGET = 1_000_000_000
+MAX_ORDER_QUANTITY = 1_000_000
+MAX_ORDER_LINES = 100
+MAX_STORED_RESTOCK_ORDERS = 500
+
 class RestockOrderItemRequest(BaseModel):
     sku: str
-    quantity: int
+    # Non-positive quantities stay a 400 from the handler, as before.
+    quantity: int = Field(le=MAX_ORDER_QUANTITY)
 
 class RestockOrderRequest(BaseModel):
-    budget: float = Field(ge=0, allow_inf_nan=False)
-    items: List[RestockOrderItemRequest]
+    budget: float = Field(ge=0, le=MAX_BUDGET, allow_inf_nan=False)
+    items: List[RestockOrderItemRequest] = Field(max_length=MAX_ORDER_LINES)
 
 class RestockOrder(BaseModel):
     id: str
@@ -305,7 +314,7 @@ def get_backlog():
     return result
 
 @app.get("/api/restock/recommendations", response_model=RestockRecommendation)
-def get_restock_recommendations(budget: float = Query(..., ge=0, allow_inf_nan=False)):
+def get_restock_recommendations(budget: float = Query(..., ge=0, le=MAX_BUDGET, allow_inf_nan=False)):
     """Recommend forecast items to restock within the given budget"""
     return recommend_restock(demand_forecasts, budget)
 
@@ -355,6 +364,10 @@ def create_restock_order(request: RestockOrderRequest):
             "expected_delivery": (submitted + timedelta(days=lead_time)).isoformat(),
         }
         restock_orders.append(order)
+        # Keep only the newest orders so repeated submissions cannot exhaust memory.
+        overflow = len(restock_orders) - MAX_STORED_RESTOCK_ORDERS
+        if overflow > 0:
+            del restock_orders[:overflow]
     return order
 
 @app.get("/api/dashboard/summary")
@@ -509,4 +522,6 @@ def get_monthly_trends(
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run(app, host="0.0.0.0", port=8001)
+    # Loopback only: the API has no authentication, so binding every interface
+    # would let anyone on the same network read data and submit orders.
+    uvicorn.run(app, host="127.0.0.1", port=8001)

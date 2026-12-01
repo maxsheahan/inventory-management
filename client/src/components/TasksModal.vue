@@ -2,9 +2,16 @@
   <Teleport to="body">
     <Transition name="modal">
       <div v-if="isOpen" class="modal-overlay" @click="close">
-        <div class="modal-container tasks-modal-container" @click.stop>
+        <div
+          ref="dialogEl"
+          class="modal-container tasks-modal-container"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="tasks-modal-title"
+          @click.stop
+        >
           <div class="modal-header">
-            <h3 class="modal-title">{{ t('tasks.title') }}</h3>
+            <h3 id="tasks-modal-title" class="modal-title">{{ t('tasks.title') }}</h3>
             <button class="close-button" :aria-label="t('profileDetails.close')" @click="close">
               <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
                 <path d="M15 5L5 15M5 5L15 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
@@ -61,6 +68,9 @@
               </div>
             </div>
 
+            <!-- Inline save/load failure; role="alert" so screen readers announce it -->
+            <div v-if="error" class="task-error" role="alert">{{ error }}</div>
+
             <div class="tasks-divider"></div>
 
             <!-- Tasks List -->
@@ -76,16 +86,23 @@
                 :class="[`priority-${task.priority}`, { completed: task.status === 'completed' }]"
               >
                 <div class="task-header">
-                  <div class="task-check-title">
+                  <!-- Label wraps checkbox and title so clicking the title toggles it natively -->
+                  <label class="task-check-title">
                     <input
                       type="checkbox"
                       :checked="task.status === 'completed'"
-                      @change="$emit('toggle-task', task.id)"
+                      @change="handleToggle($event, task)"
                       class="task-checkbox"
                     />
-                    <span class="task-title" @click="$emit('toggle-task', task.id)">{{ task.title }}</span>
-                  </div>
-                  <button @click="$emit('delete-task', task.id)" class="task-delete-btn" title="Delete task" aria-label="Delete task">
+                    <span class="task-title">{{ task.title }}</span>
+                  </label>
+                  <button
+                    type="button"
+                    @click="$emit('delete-task', task.id)"
+                    class="task-delete-btn"
+                    :title="t('tasks.deleteTask', { title: task.title })"
+                    :aria-label="t('tasks.deleteTask', { title: task.title })"
+                  >
                     ×
                   </button>
                 </div>
@@ -121,6 +138,7 @@
 <script>
 import { ref, computed } from 'vue'
 import { useI18n } from '../composables/useI18n'
+import { useDialog } from '../composables/useDialog'
 
 export default {
   name: 'TasksModal',
@@ -132,6 +150,11 @@ export default {
     tasks: {
       type: Array,
       default: () => []
+    },
+    // Translated failure message from the parent; empty when there is none
+    error: {
+      type: String,
+      default: ''
     }
   },
   emits: ['close', 'add-task', 'delete-task', 'toggle-task'],
@@ -143,6 +166,15 @@ export default {
       dueDate: ''
     })
 
+    // Focus trap, Escape to close, focus restored to the opener
+    const dialogEl = ref(null)
+    useDialog({
+      isOpen: computed(() => props.isOpen),
+      panel: dialogEl,
+      onClose: () => emit('close'),
+      initialFocus: '#task-title'
+    })
+
     const sortedTasks = computed(() => {
       // Don't sort - just return tasks in their current order (newest first)
       return [...props.tasks]
@@ -152,19 +184,30 @@ export default {
       emit('close')
     }
 
+    // The parent reports the save result through the callback, so the form is
+    // cleared only after the task was actually saved.
     const handleAddTask = () => {
       if (newTask.value.title.trim() && newTask.value.dueDate) {
         emit('add-task', {
           title: newTask.value.title.trim(),
           priority: newTask.value.priority,
           dueDate: newTask.value.dueDate
+        }, (saved) => {
+          if (!saved) return
+          newTask.value = {
+            title: '',
+            priority: 'medium',
+            dueDate: ''
+          }
         })
-        newTask.value = {
-          title: '',
-          priority: 'medium',
-          dueDate: ''
-        }
       }
+    }
+
+    // Put the box back to the saved state, then let the data decide: if the save
+    // fails the box stays unchanged; if it succeeds the re-render checks it.
+    const handleToggle = (event, task) => {
+      event.target.checked = task.status === 'completed'
+      emit('toggle-task', task.id)
     }
 
     const formatDueDate = (dateString) => {
@@ -231,10 +274,12 @@ export default {
 
     return {
       t,
+      dialogEl,
       newTask,
       sortedTasks,
       close,
       handleAddTask,
+      handleToggle,
       formatDueDate,
       getStatusClass,
       getStatusText,
@@ -474,6 +519,16 @@ export default {
 .task-add-btn:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+.task-error {
+  margin-bottom: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-danger-soft);
+  border: 1px solid var(--color-danger);
+  border-radius: var(--radius-md);
+  color: var(--color-danger-strong);
+  font-size: var(--font-size-sm);
 }
 
 .tasks-divider {

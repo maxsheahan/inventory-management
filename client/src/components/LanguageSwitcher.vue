@@ -1,6 +1,13 @@
 <template>
-  <div class="language-switcher" :class="{ compact }">
+  <div
+    ref="rootEl"
+    class="language-switcher"
+    :class="{ compact }"
+    @keydown.esc="closeAndRefocus"
+    @focusout="handleFocusOut"
+  >
     <button
+      ref="toggleEl"
       type="button"
       class="language-button"
       aria-haspopup="true"
@@ -8,7 +15,6 @@
       :aria-label="compact ? localeName : undefined"
       :title="compact ? localeName : undefined"
       @click="toggleDropdown"
-      @blur="handleBlur"
     >
       <svg
         width="20"
@@ -45,7 +51,7 @@
         type="button"
         class="dropdown-item"
         :class="{ active: currentLocale === locale }"
-        @mousedown.prevent="selectLanguage(locale)"
+        @click="selectLanguage(locale)"
       >
         <span class="language-name">{{ getLanguageName(locale) }}</span>
         <svg
@@ -65,7 +71,7 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, onMounted, onBeforeUnmount } from 'vue'
 import { useI18n } from '../composables/useI18n'
 
 // Presentational only: icon-rail mode shows the globe alone and opens the menu to the right
@@ -90,16 +96,38 @@ const toggleDropdown = () => {
   isDropdownOpen.value = !isDropdownOpen.value
 }
 
-const handleBlur = () => {
-  // Delay to allow mousedown events on dropdown items to fire first
-  setTimeout(() => {
-    isDropdownOpen.value = false
-  }, 200)
+const rootEl = ref(null)
+const toggleEl = ref(null)
+
+// Escape closes the menu and hands focus back to the toggle.
+const closeAndRefocus = () => {
+  if (!isDropdownOpen.value) return
+  isDropdownOpen.value = false
+  toggleEl.value?.focus()
 }
+
+// Close when focus moves to an element outside the whole menu (Tab away).
+// A null relatedTarget is ignored: Safari does not focus buttons on click, so
+// null does not mean "left the menu"; outside clicks are handled below.
+const handleFocusOut = (event) => {
+  const next = event.relatedTarget
+  if (next && rootEl.value && !rootEl.value.contains(next)) {
+    isDropdownOpen.value = false
+  }
+}
+
+const handleOutsideClick = (event) => {
+  if (rootEl.value && !rootEl.value.contains(event.target)) {
+    isDropdownOpen.value = false
+  }
+}
+
+onMounted(() => document.addEventListener('click', handleOutsideClick))
+onBeforeUnmount(() => document.removeEventListener('click', handleOutsideClick))
 
 const selectLanguage = (locale) => {
   setLocale(locale)
-  isDropdownOpen.value = false
+  closeAndRefocus()
 }
 </script>
 

@@ -95,7 +95,13 @@
                   <div class="bar-segment labor" :style="{ height: getBarHeight(month.labor) + '%' }" :title="`Labor: ${currencySymbol}${month.labor.toLocaleString()}`"></div>
                   <div class="bar-segment overhead" :style="{ height: getBarHeight(month.overhead) + '%' }" :title="`Overhead: ${currencySymbol}${month.overhead.toLocaleString()}`"></div>
                 </div>
-                <span class="bar-label">{{ translateMonth(month.month) }}</span>
+                <!-- Real button so keyboard users can open the month detail; bar click stays for mouse -->
+                <button
+                  type="button"
+                  class="bar-label row-link"
+                  :aria-label="t('finance.monthlyCostFlow.viewDetails', { month: translateMonth(month.month) })"
+                  @click="showCostDetail(month)"
+                >{{ translateMonth(month.month) }}</button>
               </div>
             </div>
           </div>
@@ -150,7 +156,15 @@
                   class="clickable-row"
                   @click="handleTransactionClick(transaction)"
                 >
-                  <td class="transaction-id">{{ transaction.id.toString().padStart(3, '0') }}</td>
+                  <td class="transaction-id">
+                    <!-- Real button so keyboard users can open the detail; row click stays for mouse -->
+                    <button
+                      type="button"
+                      class="row-link"
+                      :aria-label="t('finance.transactions.viewDetails', { id: transaction.id.toString().padStart(3, '0'), description: transaction.description })"
+                      @click.stop="handleTransactionClick(transaction)"
+                    >{{ transaction.id.toString().padStart(3, '0') }}</button>
+                  </td>
                   <td class="transaction-description">{{ transaction.description }}</td>
                   <td class="transaction-vendor">{{ transaction.vendor }}</td>
                   <td class="transaction-date">{{ formatDateShort(transaction.date) }}</td>
@@ -192,7 +206,7 @@ export default {
     const allCategorySpending = ref([])
     const allTransactions = ref([])
     const summaryData = ref({})
-    const allOrders = ref([])
+    const allMonthlyTrends = ref([])
 
     // Modal state
     const showCostModal = ref(false)
@@ -262,23 +276,18 @@ export default {
       }
     })
 
-    // Filtered orders based on selected period
-    const filteredOrders = computed(() => {
+    // Monthly trends (one row per month, revenue and order count) for the selected period.
+    const filteredTrends = computed(() => {
       if (selectedPeriod.value === 'all') {
-        return allOrders.value
+        return allMonthlyTrends.value
       }
-
-      // Filter orders by selected month
-      return allOrders.value.filter(order => {
-        const orderMonth = new Date(order.order_date).toISOString().slice(0, 7)
-        return orderMonth === selectedPeriod.value
-      })
+      return allMonthlyTrends.value.filter(m => m.month === selectedPeriod.value)
     })
 
-    // Revenue metrics from filtered orders
+    // Revenue metrics from the filtered monthly trends
     const revenueMetrics = computed(() => {
-      const totalRevenue = filteredOrders.value.reduce((sum, order) => sum + (order.total_value || 0), 0)
-      const orderCount = filteredOrders.value.length
+      const totalRevenue = filteredTrends.value.reduce((sum, m) => sum + (m.revenue || 0), 0)
+      const orderCount = filteredTrends.value.reduce((sum, m) => sum + (m.order_count || 0), 0)
       const avgOrderValue = orderCount > 0 ? totalRevenue / orderCount : 0
 
       return {
@@ -319,12 +328,12 @@ export default {
         costs: 0
       }))
 
-      // Calculate revenue from orders
-      allOrders.value.forEach(order => {
-        const orderDate = new Date(order.order_date)
-        const monthIndex = orderDate.getMonth()
+      // Bucket by the month number in the server's 'YYYY-MM' key, so the chart
+      // uses the same month boundaries as the API instead of browser date parsing.
+      allMonthlyTrends.value.forEach(trend => {
+        const monthIndex = parseInt(trend.month.slice(5, 7), 10) - 1
         if (monthIndex >= 0 && monthIndex < 12) {
-          revenueByMonth[monthIndex].revenue += order.total_value || 0
+          revenueByMonth[monthIndex].revenue += trend.revenue || 0
         }
       })
 
@@ -350,19 +359,19 @@ export default {
     const loadData = async () => {
       try {
         loading.value = true
-        const [summaryRes, monthlyRes, categoryRes, transactionsRes, ordersRes] = await Promise.all([
+        const [summaryRes, monthlyRes, categoryRes, transactionsRes, trendsRes] = await Promise.all([
           api.getSpendingSummary(),
           api.getMonthlySpending(),
           api.getCategorySpending(),
           api.getTransactions(),
-          api.getOrders()
+          api.getMonthlyTrends()
         ])
 
         summaryData.value = summaryRes
         allMonthlySpending.value = monthlyRes
         allCategorySpending.value = categoryRes
         allTransactions.value = transactionsRes
-        allOrders.value = ordersRes
+        allMonthlyTrends.value = trendsRes
       } catch (err) {
         error.value = 'Failed to load financial data: ' + err.message
       } finally {
